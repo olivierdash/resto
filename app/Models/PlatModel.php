@@ -80,6 +80,34 @@ class PlatModel
         return (int) Flight::db()->lastInsertId();
     }
 
+    public static function findWithPrix(int $id): ?array
+    {
+        $sql = 'SELECT p.*, c.libelle AS categorie_libelle,
+                       h.id AS historique_id, h.prix
+                FROM plats p
+                JOIN categories c ON c.id = p.idCategorie
+                LEFT JOIN historique_plat h
+                       ON h.idPlat = p.id AND h.dateFin IS NULL
+                WHERE p.id = :id
+                LIMIT 1';
+        $stmt = Flight::db()->prepare($sql);
+        $stmt->execute([':id' => $id]);
+        $row = $stmt->fetch();
+        return $row ?: null;
+    }
+
+    public static function historiqueCourant(int $idPlat): ?array
+    {
+        $stmt = Flight::db()->prepare(
+            'SELECT id, prix FROM historique_plat
+             WHERE idPlat = :id AND dateFin IS NULL
+             ORDER BY dateDebut DESC LIMIT 1'
+        );
+        $stmt->execute([':id' => $idPlat]);
+        $row = $stmt->fetch();
+        return $row ? ['id' => (int) $row['id'], 'prix' => (int) $row['prix']] : null;
+    }
+
     /**
      * Met à jour un plat (mise à jour partielle possible).
      */

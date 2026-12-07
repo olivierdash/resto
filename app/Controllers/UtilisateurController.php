@@ -4,6 +4,7 @@
 namespace App\Controllers;
 
 use App\Models\UtilisateurModel;
+use App\Controllers\Interface\Controller;
 use Flight;
 
 class UtilisateurController extends Controller
@@ -20,12 +21,10 @@ class UtilisateurController extends Controller
 
         if ($id !== null) {
             $this->render('utilisateur/form.twig', [
-                'titre'   => 'Succès',
                 'message' => 'Utilisateur créé avec succès (Id ' . $id . ')',
             ]);
         } else {
             $this->render('utilisateurs.twig', [
-                'titre'  => 'Erreur',
                 'erreur' => 'Cet email est déjà utilisé.',
             ]);
         }
