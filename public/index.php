@@ -8,6 +8,7 @@ use flight\Session;
 use App\Middleware\RoleMiddleware;
 use App\Controllers\PlatsController;
 use App\Controllers\StatistiqueController;
+use App\Models\UtilisateurModel;
 
 Flight::register('twig', \Twig\Environment::class, [
     new \Twig\Loader\FilesystemLoader(__DIR__ . '/../app/views'),
