@@ -9,7 +9,7 @@
 - [ ] Choisir la stack technique **(Fana + Olivier)**
 
 ## 2. Conception de la base de données
-- [ ] Modéliser les tables : `utilisateur` (rôle), `categorie`, `plat`, `commande`, `ligne_commande`, `paiement` **(Fana + Olivier)**
+- [x] Modéliser les tables : `utilisateur` (rôle), `categorie`, `plat`, `commande`, `ligne_commande`, `paiement` **(Fana + Olivier)**
 - [ ] Prévoir les statuts de commande (cree, valide, annulée) **(Fana + Olivier)**
 - [ ] Stocker le prix du plat dans `historique_plat` (pour garder l'historique si le prix change) **(Fana + Olivier)**
 - [ ] Créer le script SQL de création des tables **(Fana)**

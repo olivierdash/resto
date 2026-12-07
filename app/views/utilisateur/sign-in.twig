@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connexion</title>
+</head>
+<body>
+    <main>
+        <h1>Connexion</h1>
+
+        {% if erreur %}
+            <p role="alert">{{ erreur }}</p>
+        {% endif %}
+
+        <form action="/connexion" method="post">
+            <input type="email" name="email" placeholder="Entrez votre email" required>
+            <input type="password" name="mdp" placeholder="Mot de passe" required>
+            <input type="submit" value="Se connecter">
+        </form>
+    </main>
+</body>
+</html>
