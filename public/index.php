@@ -49,9 +49,9 @@ Flight::route('DELETE /api/panier',           [CartApiController::class, 'clear'
 
 // Pages provisoires, pour tester la redirection (remplacées plus tard)
 Flight::route('GET /employe', function () {
+    RoleMiddleware::check(UtilisateurModel::ROLE_EMPLOYE); // Protection
     echo Flight::twig()->render('accueil.twig', ['titre' => 'Espace employé']);
 });
-
 // Routes protégées pour le Manager (Besoin 2)
 Flight::route('GET /manager/dashboard', function () {
     // Remplacer par la logique exacte de votre middleware si différente

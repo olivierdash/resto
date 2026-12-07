@@ -83,6 +83,13 @@ CREATE TABLE paiements(
     FOREIGN KEY (idModePaiement) REFERENCES mode_paiement(id)
 );
 
+CREATE TABLE tentatives_connexion(
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    email TEXT NOT NULL,
+    dateTentative TEXT DEFAULT CURRENT_TIMESTAMP NOT NULL
+);
+
+CREATE INDEX idx_tentatives_email ON tentatives_connexion(email);
 CREATE INDEX idx_commandes_date ON commandes(dateCommande);
 CREATE INDEX idx_commandes_utilisateur ON commandes(idUtilisateur);
 CREATE INDEX idx_lignes_commande ON ligne_commandes(idCommande);
