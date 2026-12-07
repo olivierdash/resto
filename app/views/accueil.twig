@@ -31,6 +31,18 @@
             gap: 1.5rem;
         }
 
+        /* ── Messages flash ─────────────────────────── */
+        .alerte {
+            max-width: 900px;
+            margin: 0 auto 1.5rem;
+            padding: 0.85rem 1.25rem;
+            border-radius: 8px;
+            font-weight: 500;
+        }
+        .alerte.succes { background: #e4f6e7; color: #1e7d34; border: 1px solid #b8e5c1; }
+        .alerte.erreur { background: #fdeaea; color: #a12626; border: 1px solid #f4c1c1; }
+
+        /* ── Catégories ─────────────────────────────── */
         .categorie {
             background: #fff;
             border-radius: 10px;
@@ -58,13 +70,8 @@
             border-bottom: 1px solid #f0eee9;
         }
 
-        .categorie li:last-child {
-            border-bottom: none;
-        }
-
-        .categorie li:hover {
-            background: #fdf7f3;
-        }
+        .categorie li:last-child { border-bottom: none; }
+        .categorie li:hover { background: #fdf7f3; }
 
         .vide {
             padding: 1rem 1.25rem;
@@ -82,6 +89,53 @@
             margin-left: 0.5rem;
             vertical-align: middle;
         }
+
+        /* ── Formulaire ─────────────────────────────── */
+        .formulaire form {
+            display: grid;
+            gap: 1rem;
+            padding: 1.25rem;
+        }
+
+        .formulaire label {
+            display: grid;
+            gap: 0.35rem;
+            font-size: 0.9rem;
+            color: #555;
+            font-weight: 500;
+        }
+
+        .formulaire input,
+        .formulaire select {
+            padding: 0.6rem 0.75rem;
+            border: 1px solid #d9d4cc;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-family: inherit;
+            background: #fff;
+        }
+
+        .formulaire input:focus,
+        .formulaire select:focus {
+            outline: none;
+            border-color: #b04a1a;
+            box-shadow: 0 0 0 3px rgba(176, 74, 26, 0.15);
+        }
+
+        .formulaire button {
+            justify-self: start;
+            padding: 0.65rem 1.5rem;
+            background: #b04a1a;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        .formulaire button:hover { background: #923c14; }
     </style>
 </head>
 
@@ -89,7 +143,38 @@
 
     <h1>{{ titre }}</h1>
 
+    {% if succes %}<div class="alerte succes">{{ succes }}</div>{% endif %}
+    {% if erreur %}<div class="alerte erreur">{{ erreur }}</div>{% endif %}
+
     <div class="carte">
+
+        {# ── Formulaire d'ajout (managers uniquement) ── #}
+        {% if peutAjouter %}
+            <section class="categorie formulaire">
+                <h2>Ajouter un plat</h2>
+                <form method="post" action="/plats" autocomplete="off">
+                    <label>
+                        Libellé
+                        <input type="text" name="libelle" required maxlength="255"
+                               placeholder="Ex : Pizza Margherita">
+                    </label>
+
+                    <label>
+                        Catégorie
+                        <select name="idCategorie" required>
+                            <option value="">— Choisir une catégorie —</option>
+                            {% for categorie in categories %}
+                                <option value="{{ categorie.id }}">{{ categorie.libelle }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+
+                    <button type="submit">Ajouter</button>
+                </form>
+            </section>
+        {% endif %}
+
+        {# ── Carte par catégorie ── #}
         {% for categorie in platsParCategorie %}
         <section class="categorie">
             <h2>{{ categorie.categorie_libelle }}</h2>

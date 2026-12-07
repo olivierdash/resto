@@ -30,6 +30,7 @@ Flight::register('session', Session::class);
 // });
 
 Flight::route('GET /',        [PlatsController::class, 'index']);
+Flight::route('POST /plats', [PlatsController::class, 'ajouter']);
 
 Flight::route('GET /connexion', function () {
     echo Flight::twig()->render('utilisateur/sign-in.twig', [
