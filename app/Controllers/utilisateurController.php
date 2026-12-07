@@ -1,60 +1,61 @@
 <?php
+// app/controllers/UtilisateurController.php
 
 namespace App\Controllers;
 
 use App\Models\UtilisateurModel;
+use Flight;
 
-class utilisateurController
+class UtilisateurController extends Controller
 {
-    function creer()
+    public function creer(): void
     {
-        $request = \Flight::request()->data;
-        $nom = $request['nom'] ?? '';
-        $prenom = $request['prenom'] ?? '';
-        $email = $request['mail'] ?? '';
-        $mdp = $request['mdp'] ?? '';
+        $request = Flight::request()->data;
+        $nom     = $request['nom']    ?? '';
+        $prenom  = $request['prenom'] ?? '';
+        $email   = $request['mail']   ?? '';
+        $mdp     = $request['mdp']    ?? '';
 
         $id = UtilisateurModel::creer($nom, $prenom, $email, $mdp);
+
         if ($id !== null) {
-            echo \Flight::twig()->render('utilisateur/form.twig', [
-                'titre' => 'succes',
-                'message' => 'utilisateur cree avec succes (Id' . $id . ')'
+            $this->render('utilisateur/form.twig', [
+                'titre'   => 'Succès',
+                'message' => 'Utilisateur créé avec succès (Id ' . $id . ')',
             ]);
         } else {
-            // Erreur : email déjà utilisé
-            echo \Flight::twig()->render('utilisateurs.twig', [
-                'titre' => 'Erreur',
-                'erreur' => 'Cet email est déjà utilisé.'
+            $this->render('utilisateurs.twig', [
+                'titre'  => 'Erreur',
+                'erreur' => 'Cet email est déjà utilisé.',
             ]);
         }
     }
 
-        function connecter()
+    public function connecter(): void
     {
-        $request = \Flight::request()->data;
-        $email = $request['email'] ?? '';
-        $mdp = $request['mdp'] ?? '';
+        $request = Flight::request()->data;
+        $email   = $request['email'] ?? '';
+        $mdp     = $request['mdp']   ?? '';
 
         $utilisateur = UtilisateurModel::verifier($email, $mdp);
 
         if ($utilisateur === null) {
-            echo \Flight::twig()->render('utilisateur/sign-in.twig', [
-                'erreur' => 'Email ou mot de passe incorrect'
+            $this->render('utilisateur/sign-in.twig', [
+                'erreur' => 'Email ou mot de passe incorrect',
             ]);
             return;
         }
 
         // Nouvel identifiant de session après connexion réussie
-        \Flight::session()->regenerate();
-
-        \Flight::session()->set('id', (int) $utilisateur['id']);
-        \Flight::session()->set('nom', $utilisateur['prenom'] . ' ' . $utilisateur['nom']);
-        \Flight::session()->set('role', (int) $utilisateur['idRole']);
+        Flight::session()->regenerate();
+        Flight::session()->set('id',   (int) $utilisateur['id']);
+        Flight::session()->set('nom',  $utilisateur['prenom'] . ' ' . $utilisateur['nom']);
+        Flight::session()->set('role', (int) $utilisateur['idRole']);
 
         if ($utilisateur['idRole'] == UtilisateurModel::ROLE_MANAGER) {
-            \Flight::redirect('/manager');
+            $this->redirect('/manager');
         } else {
-            \Flight::redirect('/employe');
+            $this->redirect('/employe');
         }
     }
 }

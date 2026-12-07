@@ -5,7 +5,6 @@ require __DIR__ . '/../vendor/autoload.php';
 Flight::set('flight.handle_errors', false); // temporaire : montre les vraies erreurs
 
 use flight\Session;
-use flight\Engine;
 use App\Middleware\RoleMiddleware;
 use App\Controllers\PlatsController;
 
