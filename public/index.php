@@ -2,6 +2,8 @@
 
 require __DIR__ . '/../vendor/autoload.php';
 
+Flight::set('flight.handle_errors', false); // temporaire : montre les vraies erreurs
+
 use flight\Session;
 use flight\Engine;
 use App\Middleware\RoleMiddleware;
@@ -32,6 +34,22 @@ Flight::route('/', function () {
     echo Flight::twig()->render('accueil.twig', [
         'titre' => count($statuts) . ' statuts trouvés'
     ]);
+});
+
+Flight::route('GET /connexion', function () {
+    echo Flight::twig()->render('utilisateur/sign-in.twig', [
+        'erreur' => ''
+    ]);
+});
+
+Flight::route('POST /connexion', [\App\Controllers\utilisateurController::class, 'connecter']);
+
+// Pages provisoires, pour tester la redirection (remplacées plus tard)
+Flight::route('GET /employe', function () {
+    echo Flight::twig()->render('accueil.twig', ['titre' => 'Espace employé']);
+});
+Flight::route('GET /manager', function () {
+    echo Flight::twig()->render('accueil.twig', ['titre' => 'Espace manager']);
 });
 
 Flight::start();

@@ -24,4 +24,24 @@ class UtilisateurModel
 
         return (int) $db->lastInsertId();
     }
+
+        public static function verifier(string $email, string $mdp): ?array
+    {
+        $db = \Flight::db();
+
+        $stmt = $db->prepare(
+            'SELECT id, nom, prenom, idRole, mdp FROM utilisateurs WHERE email = ?'
+        );
+        $stmt->execute([$email]);
+        $utilisateur = $stmt->fetch();
+
+        // Email inconnu OU mauvais mot de passe : même réponse (null)
+        if (!$utilisateur || !password_verify($mdp, $utilisateur['mdp'])) {
+            return null;
+        }
+
+        // On ne renvoie jamais le mot de passe haché
+        unset($utilisateur['mdp']);
+        return $utilisateur;
+    }
 }
