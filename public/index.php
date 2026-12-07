@@ -47,4 +47,6 @@ Flight::route('GET /manager', function () {
     echo Flight::twig()->render('accueil.twig', ['titre' => 'Espace manager']);
 });
 
+Flight::route('POST /deconnexion', [\App\Controllers\utilisateurController::class, 'deconnecter']);
+
 Flight::start();

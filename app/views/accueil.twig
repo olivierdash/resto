@@ -1,10 +1,13 @@
 <!DOCTYPE html>
 <html lang="fr">
+
 <head>
     <meta charset="UTF-8">
     <title>{{ titre }}</title>
     <style>
-        * { box-sizing: border-box; }
+        * {
+            box-sizing: border-box;
+        }
 
         body {
             font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -31,7 +34,7 @@
         .categorie {
             background: #fff;
             border-radius: 10px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
             overflow: hidden;
         }
 
@@ -55,9 +58,13 @@
             border-bottom: 1px solid #f0eee9;
         }
 
-        .categorie li:last-child { border-bottom: none; }
+        .categorie li:last-child {
+            border-bottom: none;
+        }
 
-        .categorie li:hover { background: #fdf7f3; }
+        .categorie li:hover {
+            background: #fdf7f3;
+        }
 
         .vide {
             padding: 1rem 1.25rem;
@@ -77,34 +84,40 @@
         }
     </style>
 </head>
+
 <body>
 
     <h1>{{ titre }}</h1>
 
     <div class="carte">
         {% for categorie in platsParCategorie %}
-            <section class="categorie">
-                <h2>{{ categorie.categorie_libelle }}</h2>
+        <section class="categorie">
+            <h2>{{ categorie.categorie_libelle }}</h2>
 
-                {% if categorie.plats is not empty %}
-                    <ul>
-                        {% for plat in categorie.plats %}
-                            <li>
-                                {{ plat.libelle }}
-                                {% if plat.desactiver %}
-                                    <span class="badge">désactivé</span>
-                                {% endif %}
-                            </li>
-                        {% endfor %}
-                    </ul>
-                {% else %}
-                    <p class="vide">Aucun plat dans cette catégorie.</p>
-                {% endif %}
-            </section>
+            {% if categorie.plats is not empty %}
+            <ul>
+                {% for plat in categorie.plats %}
+                <li>
+                    {{ plat.libelle }}
+                    {% if plat.desactiver %}
+                    <span class="badge">désactivé</span>
+                    {% endif %}
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p class="vide">Aucun plat dans cette catégorie.</p>
+            {% endif %}
+        </section>
         {% else %}
-            <p class="vide" style="text-align:center;">Aucune catégorie enregistrée.</p>
+        <p class="vide" style="text-align:center;">Aucune catégorie enregistrée.</p>
         {% endfor %}
+
+        <form action="/deconnexion" method="post">
+            <input type="submit" value="Se déconnecter">
+        </form>
     </div>
 
 </body>
+
 </html>
