@@ -1,0 +1,11 @@
+{
+    "require": {
+        "flightphp/core": "^3.19",
+        "twig/twig": "^3.31"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "app/"
+        }
+    }
+}
