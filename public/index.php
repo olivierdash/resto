@@ -1,7 +1,8 @@
 <?php
 
 require __DIR__ . '/../vendor/autoload.php';
-
+ini_set('display_errors', '1');
+error_reporting(E_ALL);
 Flight::set('flight.handle_errors', false); // temporaire : montre les vraies erreurs
 
 use flight\Session;
@@ -33,7 +34,7 @@ Flight::route('GET /',                    [PlatsController::class, 'index']);
 Flight::route('POST /plats',              [PlatsController::class, 'ajouter']);
 Flight::route('GET /commande',            [CommandeController::class, 'index']);
 Flight::route('POST /commande/vider',     [CommandeController::class, 'vider']);
-Flight::route('POST /commande/enregistrer',[CommandeController::class, 'enregistrer']);
+Flight::route('POST /commande/enregistrer', [CommandeController::class, 'enregistrer']);
 Flight::route('POST /inscription',        [UtilisateurController::class, 'creer']);
 Flight::route('POST /connexion',          [UtilisateurController::class, 'connecter']);
 
@@ -55,7 +56,7 @@ Flight::route('GET /employe', function () {
 // Routes protégées pour le Manager (Besoin 2)
 Flight::route('GET /manager/dashboard', function () {
     // Remplacer par la logique exacte de votre middleware si différente
-    RoleMiddleware::check(UtilisateurModel::ROLE_MANAGER); 
+    RoleMiddleware::check(UtilisateurModel::ROLE_MANAGER);
     $controller = new StatistiqueController();
     $controller->dashboard();
 });
