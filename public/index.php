@@ -8,6 +8,8 @@ use flight\Session;
 use App\Controllers\Api\CartApiController;
 use App\Controllers\CommandeController;
 use App\Controllers\PlatsController;
+use App\Controllers\StatistiqueController;
+use App\Models\UtilisateurModel;
 use App\Controllers\UtilisateurController;
 use App\Middleware\RoleMiddleware;
 
@@ -49,10 +51,26 @@ Flight::route('DELETE /api/panier',           [CartApiController::class, 'clear'
 Flight::route('GET /employe', function () {
     echo Flight::twig()->render('accueil.twig', ['titre' => 'Espace employé']);
 });
-Flight::route('GET /manager', function () {
-    echo Flight::twig()->render('accueil.twig', ['titre' => 'Espace manager']);
+
+// Routes protégées pour le Manager (Besoin 2)
+Flight::route('GET /manager/dashboard', function () {
+    // Remplacer par la logique exacte de votre middleware si différente
+    RoleMiddleware::check(UtilisateurModel::ROLE_MANAGER); 
+    $controller = new StatistiqueController();
+    $controller->dashboard();
 });
 
-Flight::route('POST /deconnexion', [\App\Controllers\utilisateurController::class, 'deconnecter']);
+Flight::route('GET /manager/commandes', function () {
+    RoleMiddleware::check(UtilisateurModel::ROLE_MANAGER);
+    $controller = new StatistiqueController();
+    $controller->commandes();
+});
+
+// Attention : vous aviez déjà une route GET /manager provisoire. 
+// Remplacez-la par la redirection vers le dashboard :
+Flight::route('GET /manager', function () {
+    Flight::redirect('/manager/dashboard');
+});
+
 
 Flight::start();
