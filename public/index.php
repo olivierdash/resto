@@ -2,6 +2,8 @@
 
 require __DIR__ . '/../vendor/autoload.php';
 
+use flight\Session;
+
 Flight::register('twig', \Twig\Environment::class, [
     new \Twig\Loader\FilesystemLoader(__DIR__ . '/../app/views'),
     ['cache' => false]
@@ -14,6 +16,8 @@ Flight::register('db', \PDO::class, [
     $pdo->setAttribute(\PDO::ATTR_ERRMODE, \PDO::ERRMODE_EXCEPTION);
     $pdo->setAttribute(\PDO::ATTR_DEFAULT_FETCH_MODE, \PDO::FETCH_ASSOC);
 });
+
+Flight::register('session', Session::class);
 
 // Flight::route('/', function () {
 //     echo Flight::twig()->render('accueil.twig', [

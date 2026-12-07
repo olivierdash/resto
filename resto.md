@@ -17,7 +17,7 @@
 
 ## 3. Authentification et rôles
 - [ ] Page de connexion **(Olivier)**
-- [ ] Gestion de session / token **(Fana)**
+- [x] Gestion de session / token **(Fana)**
 - [ ] Redirection selon le rôle (employé → prise de commande, manager → tableau de bord) **(Olivier)**
 - [ ] Protection des routes par rôle **(Fana)**
 
