@@ -19,7 +19,7 @@
 - [ ] Page de connexion **(Olivier)**
 - [x] Gestion de session / token **(Fana)**
 - [ ] Redirection selon le rôle (employé → prise de commande, manager → tableau de bord) **(Olivier)**
-- [ ] Protection des routes par rôle **(Fana)**
+- [x] Protection des routes par rôle **(Fana)**
 
 ## 4. Back-end : module Commandes (Employé)
 - [ ] Lister les plats par catégorie **(Fana)**
