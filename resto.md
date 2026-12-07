@@ -16,9 +16,9 @@
 - [ ] Créer un jeu de données de test (plats, employés, commandes sur plusieurs jours) **(Olivier)**
 
 ## 3. Authentification et rôles
-- [ ] Page de connexion **(Olivier)**
+- [x] Page de connexion **(Olivier)**
 - [x] Gestion de session / token **(Fana)**
-- [ ] Redirection selon le rôle (employé → prise de commande, manager → tableau de bord) **(Olivier)**
+- [x] Redirection selon le rôle (employé → prise de commande, manager → tableau de bord) **(Olivier)**
 - [x] Protection des routes par rôle **(Fana)**
 
 ## 4. Back-end : module Commandes (Employé)
