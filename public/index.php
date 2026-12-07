@@ -7,6 +7,7 @@ Flight::set('flight.handle_errors', false); // temporaire : montre les vraies er
 use flight\Session;
 use flight\Engine;
 use App\Middleware\RoleMiddleware;
+use App\Controllers\PlatsController;
 
 Flight::register('twig', \Twig\Environment::class, [
     new \Twig\Loader\FilesystemLoader(__DIR__ . '/../app/views'),
@@ -29,12 +30,7 @@ Flight::register('session', Session::class);
 //     ]);
 // });
 
-Flight::route('/', function () {
-    $statuts = Flight::db()->query('SELECT * FROM status_commande')->fetchAll();
-    echo Flight::twig()->render('accueil.twig', [
-        'titre' => count($statuts) . ' statuts trouvés'
-    ]);
-});
+Flight::route('GET /',        [PlatsController::class, 'index']);
 
 Flight::route('GET /connexion', function () {
     echo Flight::twig()->render('utilisateur/sign-in.twig', [

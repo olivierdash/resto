@@ -1,13 +1,110 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{titre}}</title>
+    <title>{{ titre }}</title>
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            background: #f7f5f2;
+            color: #2b2b2b;
+            margin: 0;
+            padding: 2rem;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2rem;
+            margin-bottom: 2rem;
+            color: #b04a1a;
+        }
+
+        .carte {
+            max-width: 900px;
+            margin: 0 auto;
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        .categorie {
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            overflow: hidden;
+        }
+
+        .categorie h2 {
+            margin: 0;
+            padding: 1rem 1.25rem;
+            background: #b04a1a;
+            color: #fff;
+            font-size: 1.15rem;
+            letter-spacing: 0.5px;
+        }
+
+        .categorie ul {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .categorie li {
+            padding: 0.75rem 1.25rem;
+            border-bottom: 1px solid #f0eee9;
+        }
+
+        .categorie li:last-child { border-bottom: none; }
+
+        .categorie li:hover { background: #fdf7f3; }
+
+        .vide {
+            padding: 1rem 1.25rem;
+            color: #999;
+            font-style: italic;
+        }
+
+        .badge {
+            display: inline-block;
+            font-size: 0.7rem;
+            padding: 0.1rem 0.5rem;
+            border-radius: 999px;
+            background: #e0e0e0;
+            color: #666;
+            margin-left: 0.5rem;
+            vertical-align: middle;
+        }
+    </style>
 </head>
 <body>
-    <main>
-        <h1>{{titre}}</h1>
-    </main>
+
+    <h1>{{ titre }}</h1>
+
+    <div class="carte">
+        {% for categorie in platsParCategorie %}
+            <section class="categorie">
+                <h2>{{ categorie.categorie_libelle }}</h2>
+
+                {% if categorie.plats is not empty %}
+                    <ul>
+                        {% for plat in categorie.plats %}
+                            <li>
+                                {{ plat.libelle }}
+                                {% if plat.desactiver %}
+                                    <span class="badge">désactivé</span>
+                                {% endif %}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="vide">Aucun plat dans cette catégorie.</p>
+                {% endif %}
+            </section>
+        {% else %}
+            <p class="vide" style="text-align:center;">Aucune catégorie enregistrée.</p>
+        {% endfor %}
+    </div>
+
 </body>
 </html>

@@ -22,7 +22,8 @@
 - [x] Protection des routes par rôle **(Fana)**
 
 ## 4. Back-end : module Commandes (Employé)
-- [ ] Lister les plats par catégorie **(Fana)**
+- [x] Lister les plats par catégorie **(Fana)**
+- [ ] Ajouter plat **(Fana)**
 - [ ] Ajouter / modifier / supprimer une ligne de commande **(Fana)**
 - [ ] Calculer le total de la commande **(Fana)**
 - [ ] Changer le statut de la commande **(Fana)**
