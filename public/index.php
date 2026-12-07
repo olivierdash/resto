@@ -3,6 +3,8 @@
 require __DIR__ . '/../vendor/autoload.php';
 
 use flight\Session;
+use flight\Engine;
+use App\Middleware\RoleMiddleware;
 
 Flight::register('twig', \Twig\Environment::class, [
     new \Twig\Loader\FilesystemLoader(__DIR__ . '/../app/views'),
