@@ -1,7 +1,8 @@
 {
     "require": {
         "flightphp/core": "^3.19",
-        "twig/twig": "^3.31"
+        "twig/twig": "^3.31",
+        "flightphp/session": "^0.3.1"
     },
     "autoload": {
         "psr-4": {
