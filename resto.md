@@ -24,11 +24,9 @@
 ## 4. Back-end : module Commandes (Employé)
 - [x] Lister les plats par catégorie **(Fana)**
 - [x] Ajouter plat **(Fana)**
-- [ ] Ajouter / modifier / supprimer une ligne de commande **(Fana)**
-- [ ] Calculer le total de la commande **(Fana)**
-- [ ] Changer le statut de la commande **(Fana)**
+- [x] Ajouter / modifier / supprimer une ligne de commande **(Fana)**
+- [x] Calculer le total de la commande **(Fana)**
 - [ ] Enregistrer le paiement (mode de paiement, montant) **(Fana)**
-- [ ] Annuler une commande **(Fana)**
 
 ## 5. Back-end : module Résultats de ventes (Manager)
 - [ ] Chiffre d'affaires par jour / semaine / mois **(Olivier)**

@@ -5,10 +5,13 @@ require __DIR__ . '/../vendor/autoload.php';
 Flight::set('flight.handle_errors', false); // temporaire : montre les vraies erreurs
 
 use flight\Session;
-use App\Middleware\RoleMiddleware;
+use App\Controllers\Api\CartApiController;
+use App\Controllers\CommandeController;
 use App\Controllers\PlatsController;
 use App\Controllers\StatistiqueController;
 use App\Models\UtilisateurModel;
+use App\Controllers\UtilisateurController;
+use App\Middleware\RoleMiddleware;
 
 Flight::register('twig', \Twig\Environment::class, [
     new \Twig\Loader\FilesystemLoader(__DIR__ . '/../app/views'),
@@ -25,14 +28,14 @@ Flight::register('db', \PDO::class, [
 
 Flight::register('session', Session::class);
 
-// Flight::route('/', function () {
-//     echo Flight::twig()->render('accueil.twig', [
-//         'titre' => 'Bienvenue au resto !'
-//     ]);
-// });
 
-Flight::route('GET /',        [PlatsController::class, 'index']);
-Flight::route('POST /plats', [PlatsController::class, 'ajouter']);
+Flight::route('GET /',                    [PlatsController::class, 'index']);
+Flight::route('POST /plats',              [PlatsController::class, 'ajouter']);
+Flight::route('GET /commande',            [CommandeController::class, 'index']);
+Flight::route('POST /commande/vider',     [CommandeController::class, 'vider']);
+Flight::route('POST /commande/enregistrer',[CommandeController::class, 'enregistrer']);
+Flight::route('POST /inscription',        [UtilisateurController::class, 'creer']);
+Flight::route('POST /connexion',          [UtilisateurController::class, 'connecter']);
 
 Flight::route('GET /connexion', function () {
     echo Flight::twig()->render('utilisateur/sign-in.twig', [
@@ -40,7 +43,9 @@ Flight::route('GET /connexion', function () {
     ]);
 });
 
-Flight::route('POST /connexion', [\App\Controllers\utilisateurController::class, 'connecter']);
+Flight::route('GET /api/panier',              [CartApiController::class, 'show']);
+Flight::route('PATCH /api/panier/lignes/@id', [CartApiController::class, 'update']);
+Flight::route('DELETE /api/panier',           [CartApiController::class, 'clear']);
 
 // Pages provisoires, pour tester la redirection (remplacées plus tard)
 Flight::route('GET /employe', function () {

@@ -1,64 +1,61 @@
 <?php
 namespace App\Controllers;
 
+use App\Controllers\Interface\Controller;
 use App\Models\PlatModel;
-use App\Models\UtilisateurModel;
 use App\Models\CategoryModel;
+use App\Models\UtilisateurModel;
+use App\Services\CartService;
+use App\Utils\Format;
 use Flight;
 
 class PlatsController extends Controller
 {
-    /**
-     * Page d'accueil : carte complète, groupée par catégorie.
-     */
     public function index(): void
     {
-        $session = Flight::session();
+        $flash = $this->consumeFlash();
+        $user  = $this->currentUser();
 
-        $erreur = $session->get('erreur');
-        $succes = $session->get('succes');
-        $session->delete('erreur');
-        $session->delete('succes');
+        $snapshot = (new CartService())->snapshot();
 
-        // Peut-on afficher le formulaire ? (manager uniquement)
-        $user = $this->currentUser();
-        $peutAjouter = $user !== null
-            && $user['role'] === UtilisateurModel::ROLE_MANAGER;
+        // Ajoute les prix formatés pour Twig
+        foreach ($snapshot['lignes'] as &$ligne) {
+            $ligne['prix_fmt']       = $ligne['prix'] !== null
+                ? Format::formatPrice($ligne['prix']) : '—';
+            $ligne['sous_total_fmt'] = Format::formatPrice($ligne['sous_total']);
+        }
 
         $this->render('accueil.twig', [
-            'titre'             => 'Notre carte',
             'platsParCategorie' => PlatModel::all(),
             'categories'        => CategoryModel::all(),
-            'erreur'            => $erreur,
-            'succes'            => $succes,
-            'peutAjouter'       => $peutAjouter,
+            'erreur'            => $flash['erreur'],
+            'succes'            => $flash['succes'],
+            'peutAjouter'       => $user !== null
+                && $user['role'] === UtilisateurModel::ROLE_MANAGER,
+            'panier'            => $snapshot,
+            'panier_total_fmt'  => Format::formatPrice($snapshot['total_prix']),
         ]);
     }
 
-        public function ajouter(): void
+    public function ajouter(): void
     {
-        // Réservé aux managers
-        $this->requireRole(UtilisateurModel::ROLE_MANAGER);
 
-        $request     = Flight::request()->data;
-        $libelle     = trim((string) ($request['libelle'] ?? ''));
-        $idCategorie = (int) ($request['idCategorie'] ?? 0);
+        $data        = Flight::request()->data;
+        $libelle     = trim((string) ($data['libelle'] ?? ''));
+        $idCategorie = (int) ($data['idCategorie'] ?? 0);
 
-        // Validation basique
         if ($libelle === '' || $idCategorie <= 0) {
-            Flight::session()->set('erreur', 'Le libellé et la catégorie sont obligatoires.');
+            $this->flash('erreur', 'Libellé et catégorie obligatoires.');
             $this->redirect('/');
             return;
         }
 
         try {
             PlatModel::create($libelle, $idCategorie);
-            Flight::session()->set('succes', "Plat « {$libelle} » ajouté.");
+            $this->flash('succes', "Plat « {$libelle} » ajouté.");
         } catch (\PDOException $e) {
-            // Contrainte UNIQUE (libellé déjà pris) ou FOREIGN KEY (catégorie inexistante)
-            Flight::session()->set('erreur', "Impossible d'ajouter « {$libelle} » : libellé déjà utilisé ou catégorie invalide.");
+            $this->flash('erreur', "Impossible d'ajouter « {$libelle} » (doublon ou catégorie invalide).");
         }
-
         $this->redirect('/');
     }
 }

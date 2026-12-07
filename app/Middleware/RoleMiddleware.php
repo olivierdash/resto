@@ -16,7 +16,7 @@ class RoleMiddleware
      * @param array $params Les paramètres de la route (si présents).
      * @param string|array $requiredRoles Le ou les rôles autorisés pour cette route.
      */
-    public function before(array $params, $requiredRoles)
+    public function before(array $params, array $requiredRoles)
     {
         $session = $this->app->session();
         $userRole = $session->get('role'); 
