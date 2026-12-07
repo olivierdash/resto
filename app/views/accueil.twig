@@ -1,9 +1,12 @@
 <!DOCTYPE html>
 <html lang="fr">
+
 <head>
     <meta charset="UTF-8">
     <style>
-        * { box-sizing: border-box; }
+        * {
+            box-sizing: border-box;
+        }
 
         body {
             font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -79,7 +82,7 @@
         .categorie {
             background: #fff;
             border-radius: 10px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
             overflow: hidden;
         }
 
@@ -201,6 +204,7 @@
         .formulaire button:hover { background: #923c14; }
     </style>
 </head>
+
 <body>
 
     <div class="entete">
@@ -242,8 +246,8 @@
 
         {# ── Carte groupée par catégorie ── #}
         {% for categorie in platsParCategorie %}
-            <section class="categorie">
-                <h2>{{ categorie.categorie_libelle }}</h2>
+        <section class="categorie">
+            <h2>{{ categorie.categorie_libelle }}</h2>
 
                 {% if categorie.plats is not empty %}
                     <ul>
@@ -270,9 +274,12 @@
                 {% endif %}
             </section>
         {% else %}
-            <p class="vide" style="text-align:center;">Aucune catégorie enregistrée.</p>
+        <p class="vide" style="text-align:center;">Aucune catégorie enregistrée.</p>
         {% endfor %}
 
+        <form action="/deconnexion" method="post">
+            <input type="submit" value="Se déconnecter">
+        </form>
     </div>
 
   <script>
@@ -324,4 +331,5 @@
 </script>
 
 </body>
+
 </html>

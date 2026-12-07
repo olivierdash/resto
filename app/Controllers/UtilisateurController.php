@@ -57,4 +57,10 @@ class UtilisateurController extends Controller
             $this->redirect('/employe');
         }
     }
+
+    public function deconnecter(): void
+    {
+        \Flight::session()->clear();
+        \Flight::redirect('/connexion');
+    }
 }
