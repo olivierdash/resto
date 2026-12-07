@@ -4,7 +4,7 @@
 namespace App\Controllers;
 
 use App\Models\UtilisateurModel;
-use App\Controllers\Interface\Controller;
+use App\Controllers\Controller;
 use Flight;
 
 class UtilisateurController extends Controller
@@ -36,16 +36,29 @@ class UtilisateurController extends Controller
         $email   = $request['email'] ?? '';
         $mdp     = $request['mdp']   ?? '';
 
+        // 1. Vérifier si trop de tentatives
+        if (UtilisateurModel::compterEchecsRecents($email) >= 5) {
+            $this->render('utilisateur/sign-in.twig', [
+                'erreur' => 'Trop de tentatives. Veuillez réessayer dans 10 minutes.',
+            ]);
+            return;
+        }
+
         $utilisateur = UtilisateurModel::verifier($email, $mdp);
 
         if ($utilisateur === null) {
+            // 2. Enregistrer l'échec
+            UtilisateurModel::enregistrerEchec($email);
+            
             $this->render('utilisateur/sign-in.twig', [
                 'erreur' => 'Email ou mot de passe incorrect',
             ]);
             return;
         }
 
-        // Nouvel identifiant de session après connexion réussie
+        // 3. Succès : effacer les échecs et connecter
+        UtilisateurModel::effacerEchecs($email);
+
         Flight::session()->regenerate();
         Flight::session()->set('id',   (int) $utilisateur['id']);
         Flight::session()->set('nom',  $utilisateur['prenom'] . ' ' . $utilisateur['nom']);
@@ -57,7 +70,6 @@ class UtilisateurController extends Controller
             $this->redirect('/employe');
         }
     }
-
     public function deconnecter(): void
     {
         \Flight::session()->clear();
