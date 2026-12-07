@@ -44,4 +44,31 @@ class UtilisateurModel
         unset($utilisateur['mdp']);
         return $utilisateur;
     }
+
+        public static function enregistrerEchec(string $email): void
+    {
+        $stmt = \Flight::db()->prepare(
+            'INSERT INTO tentatives_connexion (email) VALUES (?)'
+        );
+        $stmt->execute([$email]);
+    }
+
+    public static function compterEchecsRecents(string $email): int
+    {
+        $stmt = \Flight::db()->prepare(
+            "SELECT COUNT(*) FROM tentatives_connexion
+             WHERE email = ? AND dateTentative > datetime('now', '-10 minutes')"
+        );
+        $stmt->execute([$email]);
+        return (int) $stmt->fetchColumn();
+    }
+
+    public static function effacerEchecs(string $email): void
+    {
+        $stmt = \Flight::db()->prepare(
+            'DELETE FROM tentatives_connexion WHERE email = ?'
+        );
+        $stmt->execute([$email]);
+    }
+
 }
