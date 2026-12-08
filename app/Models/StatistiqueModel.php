@@ -1,0 +1,122 @@
+<?php
+namespace App\Models;
+
+class StatistiqueModel
+{
+    // Filtre commun pour ne prendre que les commandes validées (id 2)
+    private static function getWhereClause(string $dateDebut, string $dateFin): array
+    {
+        $where = "WHERE c.idStatusCommande = 2"; 
+        $params = [];
+        
+        if (!empty($dateDebut)) {
+            $where .= " AND date(c.dateCommande) >= date(?)";
+            $params[] = $dateDebut;
+        }
+        if (!empty($dateFin)) {
+            $where .= " AND date(c.dateCommande) <= date(?)";
+            $params[] = $dateFin;
+        }
+        return ['where' => $where, 'params' => $params];
+    }
+
+    public static function getChiffreAffaires(string $dateDebut = '', string $dateFin = ''): float
+    {
+        $db = \Flight::db();
+        $filtre = self::getWhereClause($dateDebut, $dateFin);
+        // On utilise les paiements pour le CA réel
+        $sql = "SELECT SUM(p.montant) FROM paiements p 
+                JOIN commandes c ON p.idCommande = c.id 
+                {$filtre['where']}";
+        $stmt = $db->prepare($sql);
+        $stmt->execute($filtre['params']);
+        return (float) $stmt->fetchColumn() ?: 0.0;
+    }
+
+    public static function getNombreCommandes(string $dateDebut = '', string $dateFin = ''): int
+    {
+        $db = \Flight::db();
+        $filtre = self::getWhereClause($dateDebut, $dateFin);
+        $sql = "SELECT COUNT(c.id) FROM commandes c {$filtre['where']}";
+        $stmt = $db->prepare($sql);
+        $stmt->execute($filtre['params']);
+        return (int) $stmt->fetchColumn();
+    }
+
+    public static function getPanierMoyen(string $dateDebut = '', string $dateFin = ''): float
+    {
+        $ca = self::getChiffreAffaires($dateDebut, $dateFin);
+        $nb = self::getNombreCommandes($dateDebut, $dateFin);
+        return $nb > 0 ? $ca / $nb : 0.0;
+    }
+
+    public static function getTopPlats(string $dateDebut = '', string $dateFin = '', int $limit = 5): array
+    {
+        $db = \Flight::db();
+        $filtre = self::getWhereClause($dateDebut, $dateFin);
+        $sql = "SELECT pl.libelle, SUM(lc.quantite) as total_vendu 
+                FROM ligne_commandes lc
+                JOIN historique_plat hp ON lc.idHistorique_plat = hp.id
+                JOIN plats pl ON hp.idPlat = pl.id
+                JOIN commandes c ON lc.idCommande = c.id
+                {$filtre['where']}
+                GROUP BY pl.id
+                ORDER BY total_vendu DESC
+                LIMIT {$limit}";
+        $stmt = $db->prepare($sql);
+        $stmt->execute($filtre['params']);
+        return $stmt->fetchAll();
+    }
+
+    public static function getVentesParEmploye(string $dateDebut = '', string $dateFin = ''): array
+    {
+        $db = \Flight::db();
+        $filtre = self::getWhereClause($dateDebut, $dateFin);
+        $sql = "SELECT u.nom, u.prenom, SUM(p.montant) as total 
+                FROM paiements p
+                JOIN commandes c ON p.idCommande = c.id
+                JOIN utilisateurs u ON c.idUtilisateur = u.id
+                {$filtre['where']}
+                GROUP BY u.id
+                ORDER BY total DESC";
+        $stmt = $db->prepare($sql);
+        $stmt->execute($filtre['params']);
+        return $stmt->fetchAll();
+    }
+
+    public static function getVentesParCategorie(string $dateDebut = '', string $dateFin = ''): array
+    {
+        $db = \Flight::db();
+        $filtre = self::getWhereClause($dateDebut, $dateFin);
+        $sql = "SELECT cat.libelle, SUM(lc.quantite * hp.prix) as total 
+                FROM ligne_commandes lc
+                JOIN historique_plat hp ON lc.idHistorique_plat = hp.id
+                JOIN plats pl ON hp.idPlat = pl.id
+                JOIN categories cat ON pl.idCategorie = cat.id
+                JOIN commandes c ON lc.idCommande = c.id
+                {$filtre['where']}
+                GROUP BY cat.id
+                ORDER BY total DESC";
+        $stmt = $db->prepare($sql);
+        $stmt->execute($filtre['params']);
+        return $stmt->fetchAll();
+    }
+
+    // Liste détaillée avec pagination (Besoin 4)
+    public static function getCommandesDetaillees(string $dateDebut = '', string $dateFin = '', int $limit = 20, int $offset = 0): array
+    {
+        $db = \Flight::db();
+        $filtre = self::getWhereClause($dateDebut, $dateFin);
+        $sql = "SELECT c.numeroCommande, c.dateCommande, t.numeroTable, u.nom, u.prenom, p.montant
+                FROM commandes c
+                JOIN tables t ON c.idTable = t.id
+                JOIN utilisateurs u ON c.idUtilisateur = u.id
+                LEFT JOIN paiements p ON p.idCommande = c.id
+                {$filtre['where']}
+                ORDER BY c.dateCommande DESC
+                LIMIT {$limit} OFFSET {$offset}";
+        $stmt = $db->prepare($sql);
+        $stmt->execute($filtre['params']);
+        return $stmt->fetchAll();
+    }
+}

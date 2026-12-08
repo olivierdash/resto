@@ -1,7 +1,8 @@
 <?php
 
 require __DIR__ . '/../vendor/autoload.php';
-
+ini_set('display_errors', '1');
+error_reporting(E_ALL);
 Flight::set('flight.handle_errors', false); // temporaire : montre les vraies erreurs
 
 use flight\Session;
@@ -10,7 +11,10 @@ use App\Controllers\Api\CommandeSearchApiController;
 use App\Controllers\CommandeController;
 use App\Controllers\PaiementController;
 use App\Controllers\PlatsController;
+use App\Controllers\StatistiqueController;
+use App\Models\UtilisateurModel;
 use App\Controllers\UtilisateurController;
+use App\Middleware\RoleMiddleware;
 
 Flight::register('twig', \Twig\Environment::class, [
     new \Twig\Loader\FilesystemLoader(__DIR__ . '/../app/views'),
@@ -52,5 +56,25 @@ Flight::route('GET /employe', [PlatsController::class, 'index']);
 Flight::route('GET /manager', [PlatsController::class, 'index']);
 
 Flight::route('POST /deconnexion', [UtilisateurController::class, 'deconnecter']);
+// Routes protégées pour le Manager (Besoin 2)
+Flight::route('GET /manager/dashboard', function () {
+    // Remplacer par la logique exacte de votre middleware si différente
+    RoleMiddleware::check(UtilisateurModel::ROLE_MANAGER);
+    $controller = new StatistiqueController();
+    $controller->dashboard();
+});
+
+Flight::route('GET /manager/commandes', function () {
+    RoleMiddleware::check(UtilisateurModel::ROLE_MANAGER);
+    $controller = new StatistiqueController();
+    $controller->commandes();
+});
+
+// Attention : vous aviez déjà une route GET /manager provisoire. 
+// Remplacez-la par la redirection vers le dashboard :
+Flight::route('GET /manager', function () {
+    Flight::redirect('/manager/dashboard');
+});
+
 
 Flight::start();
