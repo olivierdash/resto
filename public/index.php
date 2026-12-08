@@ -92,15 +92,15 @@ Flight::group('', function () {
 }, [$mwStaff]);
 
 // ─── Hook : injecter la session dans Twig (AVANT start) ─────────
-Flight::before('start', function () {
-    if (Flight::twig()) {
-        Flight::twig()->getEnvironment()->addGlobal('session', [
-            'id'   => Flight::session()->get('id'),
-            'nom'  => Flight::session()->get('nom'),
-            'role' => Flight::session()->get('role'),
-        ]);
-    }
-});
+// Flight::before('start', function () {
+//     if (Flight::twig()) {
+//         Flight::twig()->getEnvironment()->addGlobal('session', [
+//             'id'   => Flight::session()->get('id'),
+//             'nom'  => Flight::session()->get('nom'),
+//             'role' => Flight::session()->get('role'),
+//         ]);
+//     }
+// });
 
 // ─── 404 : toute URL qui ne correspond à aucune route ───────────
 Flight::map('notFound', function () {
