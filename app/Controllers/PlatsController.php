@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Controllers;
 
 use App\Controllers\Interface\Controller;
@@ -58,6 +59,7 @@ class PlatsController extends Controller
             PlatModel::create($libelle, $idCategorie, $prix);
             $this->flash('succes', "Plat « {$libelle} » ajouté.");
         } catch (\PDOException $e) {
+            error_log('Ajout plat : ' . $e->getMessage());
             $this->flash('erreur', "Impossible d'ajouter « {$libelle} » (doublon ou catégorie invalide).");
         }
         $this->redirect('/');
