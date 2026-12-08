@@ -3,9 +3,43 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{% block title %}Resto{% endblock %}</title>
+    <link rel="stylesheet" href="/assets/css/style.css">
 </head>
 <body>
-    {% block content %}{% endblock %}
+
+    <nav class="navbar">
+        <div class="navbar-conteneur">
+            <a href="/" class="navbar-marque">Le Comptoir</a>
+
+            <input type="checkbox" id="navbar-toggle" class="navbar-toggle-input">
+            <label for="navbar-toggle" class="navbar-toggle-label" aria-label="Afficher le menu">
+                <span></span><span></span><span></span>
+            </label>
+
+            <ul class="navbar-liens">
+                <li><a href="/">Menu</a></li>
+                <li><a href="/commande">Panier</a></li>
+
+                {% if session.id %}
+                    <li>
+                        <form method="post" action="/deconnexion" class="inline">
+                            <button type="submit" class="navbar-deconnexion">Déconnexion</button>
+                        </form>
+                    </li>
+                {% else %}
+                    <li><a href="/connexion">Connexion</a></li>
+                {% endif %}
+            </ul>
+        </div>
+    </nav>
+
+    <main class="contenu-principal">
+        {% if succes %}<div class="alerte succes">{{ succes }}</div>{% endif %}
+        {% if erreur %}<div class="alerte erreur">{{ erreur }}</div>{% endif %}
+
+        {% block body %}{% endblock %}
+    </main>
+
+    {% block scripts %}{% endblock %}
 </body>
 </html>
