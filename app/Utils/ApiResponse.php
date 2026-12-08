@@ -62,6 +62,11 @@ class ApiResponse
         self::error(404, $message);
     }
 
+    public static function conflict(string $message = 'Conflit', array $details = []): void
+    {
+        self::error(409, $message, $details);
+    }
+
     public static function validation(array $fieldErrors, string $message = 'Données invalides'): void
     {
         self::error(422, $message, ['fields' => $fieldErrors]);

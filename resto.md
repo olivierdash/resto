@@ -24,6 +24,7 @@
 ## 4. Back-end : module Commandes (Employé)
 - [x] Lister les plats par catégorie **(Fana)**
 - [x] Ajouter plat **(Fana)**
+- [ ] Modifier un plat **(Fana)**
 - [x] Ajouter / modifier / supprimer une ligne de commande **(Fana)**
 - [x] Calculer le total de la commande **(Fana)**
 - [ ] Enregistrer le paiement (mode de paiement, montant) **(Fana)**
@@ -39,8 +40,8 @@
 - [ ] Liste détaillée des commandes avec filtres **(Olivier)**
 
 ## 6. Front-end : Employé
-- [ ] Écran de prise de commande (catalogue + panier de la commande) **(Fana)**
-- [ ] Écran récapitulatif et validation **(Fana)**
+- [x] Écran de prise de commande (catalogue + panier de la commande) **(Fana)**
+- [x] Écran récapitulatif et validation **(Fana)**
 - [ ] Écran d'encaissement **(Fana)**
 - [ ] Liste des commandes en cours **(Fana)**
 

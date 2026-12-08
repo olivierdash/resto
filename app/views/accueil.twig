@@ -62,6 +62,13 @@
             line-height: 1.5rem;
         }
 
+        .panier-total {
+            margin-left: 0.5rem;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #777;
+        }
+
         /* ── Messages flash ─────────────────────────── */
         .alerte {
             max-width: 900px;
@@ -240,6 +247,9 @@
 <body>
 
     <div class="entete">
+        {% if connecte %}
+            <a href="/caisse" class="panier-lien">🧾 Caisse</a>
+        {% endif %}
         <a href="/commande" class="panier-lien">
             🛒 Commande
         </a>
@@ -294,6 +304,10 @@
                         {% endif %}
                     </span>
 
+                                <span class="qte" data-plat-id="{{ plat.id }}">
+                                    {%- set quantite = quantites[plat.id] ?? 0 -%}
+                                    {%- if quantite > 0 %}×{{ quantite }}{% endif -%}
+                                </span>
 
                     {% if not plat.desactiver %}
                     <button class="btn-plus" data-plat-id="{{ plat.id }}"
@@ -315,23 +329,43 @@
         </form>
     </div>
 
-    <script>
-        (function () {
-            const countEl = document.getElementById('panier-count');
+  <script>
+(function () {
+    const countEl = document.getElementById('panier-count');
+    const totalEl = document.getElementById('panier-total');
 
-            async function patchLine(id, delta) {
-                const res = await fetch('/api/panier/lignes/' + encodeURIComponent(id), {
-                    method: 'PATCH',
-                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                    body: 'delta=' + delta,
-                });
-                const json = await res.json();
-                if (!res.ok) {
-                    const err = new Error(json.error?.message || 'Erreur inconnue');
-                    err.code = json.error?.code;
-                    throw err;
-                }
-                return json.data;
+    async function patchLine(id, delta) {
+        const res = await fetch('/api/panier/lignes/' + encodeURIComponent(id), {
+            method:  'PATCH',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body:    'delta=' + delta,
+        });
+        const json = await res.json();
+        if (!res.ok) {
+            const err = new Error(json.error?.message || 'Erreur inconnue');
+            err.code  = json.error?.code;
+            throw err;
+        }
+        return json.data;
+    }
+
+    document.querySelectorAll('.btn-plus').forEach(btn => {
+        btn.addEventListener('click', async () => {
+            const id = btn.dataset.platId;
+            btn.disabled = true;
+
+            try {
+                const data = await patchLine(id, 1);
+
+                if (countEl) countEl.textContent = data.panier.total_quantite;
+                if (totalEl) totalEl.textContent = data.panier.total_prix_fmt;
+
+                btn.classList.add('added');
+                setTimeout(() => btn.classList.remove('added'), 500);
+            } catch (e) {
+                console.error('Erreur ajout panier [' + (e.code || '?') + '] :', e.message);
+            } finally {
+                btn.disabled = false;
             }
 
             document.querySelectorAll('.btn-plus').forEach(btn => {

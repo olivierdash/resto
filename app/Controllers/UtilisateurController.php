@@ -3,31 +3,58 @@
 
 namespace App\Controllers;
 
+use App\Controllers\Interface\Controller;
 use App\Models\UtilisateurModel;
-use App\Controllers\Controller;
 use Flight;
 
 class UtilisateurController extends Controller
 {
+    /** GET /inscription — formulaire d'inscription */
+    public function inscription(): void
+    {
+        $flash = $this->consumeFlash();
+
+        $this->render('utilisateur/sign-up.twig', [
+            'erreur' => $flash['erreur'],
+            'succes' => $flash['succes'],
+        ]);
+    }
+
+    /** GET /connexion — formulaire de connexion */
+    public function formulaire(): void
+    {
+        $flash = $this->consumeFlash();
+
+        $this->render('utilisateur/sign-in.twig', [
+            'erreur' => $flash['erreur'],
+            'succes' => $flash['succes'],
+        ]);
+    }
+
     public function creer(): void
     {
         $request = Flight::request()->data;
-        $nom     = $request['nom']    ?? '';
-        $prenom  = $request['prenom'] ?? '';
-        $email   = $request['mail']   ?? '';
-        $mdp     = $request['mdp']    ?? '';
+        $nom     = trim((string) ($request['nom']    ?? ''));
+        $prenom  = trim((string) ($request['prenom'] ?? ''));
+        $email   = trim((string) ($request['email']  ?? ''));
+        $mdp     = (string) ($request['mdp'] ?? '');
+
+        if ($nom === '' || $prenom === '' || $email === '' || $mdp === '') {
+            $this->flash('erreur', 'Tous les champs sont obligatoires.');
+            $this->redirect('/inscription');
+            return;
+        }
 
         $id = UtilisateurModel::creer($nom, $prenom, $email, $mdp);
 
-        if ($id !== null) {
-            $this->render('utilisateur/form.twig', [
-                'message' => 'Utilisateur créé avec succès (Id ' . $id . ')',
-            ]);
-        } else {
-            $this->render('utilisateurs.twig', [
-                'erreur' => 'Cet email est déjà utilisé.',
-            ]);
+        if ($id === null) {
+            $this->flash('erreur', 'Cet email est déjà utilisé.');
+            $this->redirect('/inscription');
+            return;
         }
+
+        $this->flash('succes', 'Utilisateur créé avec succès. Vous pouvez vous connecter.');
+        $this->redirect('/connexion');
     }
 
     public function connecter(): void
@@ -52,6 +79,7 @@ class UtilisateurController extends Controller
             
             $this->render('utilisateur/sign-in.twig', [
                 'erreur' => 'Email ou mot de passe incorrect',
+                'succes' => null,
             ]);
             return;
         }

@@ -1,18 +1,30 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>Inscription</title>
 </head>
 <body>
     <main>
-        <form action="" method="post">
-            <input type="text" name="nom" placeholder="Votre nom">
-            <input type="text" name="prenom" placeholder="prenom">
-            <input type="email" nom="mail" name="email" id="email">
-            <input type="password" name="mdp" name="password" id="pwd">
+        <h1>Inscription</h1>
+
+        {% if succes %}
+            <p role="status">{{ succes }}</p>
+        {% endif %}
+        {% if erreur %}
+            <p role="alert">{{ erreur }}</p>
+        {% endif %}
+
+        <form action="/inscription" method="post">
+            <input type="text" name="nom" placeholder="Votre nom" required>
+            <input type="text" name="prenom" placeholder="Votre prénom" required>
+            <input type="email" name="email" placeholder="Votre email" required>
+            <input type="password" name="mdp" placeholder="Mot de passe" required>
+            <input type="submit" value="S'inscrire">
         </form>
+
+        <p><a href="/connexion">Déjà un compte ? Se connecter</a></p>
     </main>
 </body>
 </html>

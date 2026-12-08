@@ -3,7 +3,6 @@ namespace App\Controllers;
 
 use App\Controllers\Interface\Controller;
 use App\Models\TableModel;
-use App\Models\UtilisateurModel;
 use App\Services\CartService;
 use App\Services\CommandeService;
 use App\Utils\Format;
@@ -51,9 +50,9 @@ class CommandeController extends Controller
         $cart    = new CartService();
 
         try {
-            $resultat = (new CommandeService())->creer($cart->raw(), $user['id'], $idTable);
+            new CommandeService()->creer($cart->raw(), $user['id'], $idTable);
             $cart->clear();
-            $this->flash('succes', "Commande {$resultat['numeroCommande']} enregistrée. Merci !");
+            $this->flash('succes', "Commande enregistrée ");
             $this->redirect('/');
         } catch (\InvalidArgumentException $e) {
             $this->flash('erreur', $e->getMessage());

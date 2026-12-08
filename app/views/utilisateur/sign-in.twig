@@ -9,6 +9,9 @@
     <main>
         <h1>Connexion</h1>
 
+        {% if succes %}
+            <p role="status">{{ succes }}</p>
+        {% endif %}
         {% if erreur %}
             <p role="alert">{{ erreur }}</p>
         {% endif %}
@@ -18,6 +21,8 @@
             <input type="password" name="mdp" placeholder="Mot de passe" required>
             <input type="submit" value="Se connecter">
         </form>
+
+        <p><a href="/inscription">Créer un compte</a></p>
     </main>
 </body>
 </html>

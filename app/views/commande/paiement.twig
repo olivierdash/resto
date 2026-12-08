@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ titre }}</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            background: #f7f5f2; color: #2b2b2b; margin: 0; padding: 2rem;
+        }
+        header.entete {
+            max-width: 800px; margin: 0 auto 1.5rem;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        header.entete h1 { margin: 0; font-size: 1.8rem; color: #b04a1a; }
+        .lien { color: #b04a1a; text-decoration: none; font-weight: 600; }
+        .lien:hover { text-decoration: underline; }
+
+        .alerte {
+            max-width: 800px; margin: 0 auto 1.5rem;
+            padding: 0.85rem 1.25rem; border-radius: 8px; font-weight: 500;
+        }
+        .alerte.succes { background: #e4f6e7; color: #1e7d34; border: 1px solid #b8e5c1; }
+        .alerte.erreur { background: #fdeaea; color: #a12626; border: 1px solid #f4c1c1; }
+
+        .bloc { max-width: 800px; margin: 0 auto; background: #fff;
+                border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+
+        /* ── Recherche ─────────────────────────────── */
+        .recherche { padding: 1.25rem; position: relative; }
+        .recherche label {
+            display: block; font-size: 0.9rem; color: #555;
+            font-weight: 500; margin-bottom: 0.5rem;
+        }
+        .recherche input {
+            width: 100%; padding: 0.75rem 1rem; font-size: 1rem;
+            border: 1px solid #d9d4cc; border-radius: 8px; font-family: inherit;
+        }
+        .recherche input:focus {
+            outline: none; border-color: #b04a1a;
+            box-shadow: 0 0 0 3px rgba(176, 74, 26, 0.15);
+        }
+
+        .suggestions {
+            position: absolute; left: 1.25rem; right: 1.25rem; top: 100%;
+            background: #fff; border: 1px solid #d9d4cc; border-top: none;
+            border-radius: 0 0 8px 8px; max-height: 320px; overflow-y: auto;
+            z-index: 10; box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            display: none;
+        }
+        .suggestions.ouvert { display: block; }
+        .suggestion {
+            padding: 0.75rem 1rem; cursor: pointer;
+            border-bottom: 1px solid #f0eee9;
+        }
+        .suggestion:last-child { border-bottom: none; }
+        .suggestion:hover, .suggestion.actif { background: #fdf7f3; }
+        .suggestion .numero { font-weight: 600; color: #b04a1a; }
+        .suggestion .meta   { font-size: 0.85rem; color: #777; margin-top: 0.2rem; }
+        .suggestion .total  { float: right; font-weight: 700; color: #1e7d34; }
+        .suggestions .vide-sugg {
+            padding: 1rem; text-align: center; color: #999; font-style: italic;
+        }
+
+        /* ── Détail / formulaire paiement ──────────── */
+        .detail { border-top: 1px solid #f0eee9; }
+        .detail-header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 1rem 1.25rem; background: #b04a1a; color: #fff;
+        }
+        .detail-header .numero { font-weight: 700; font-size: 1.1rem; letter-spacing: 0.5px; }
+        .detail-header .meta { font-size: 0.85rem; opacity: 0.9; }
+
+        .detail-body { padding: 1rem 1.25rem; }
+        .detail-body table { width: 100%; border-collapse: collapse; margin-bottom: 1rem; }
+        .detail-body th, .detail-body td {
+            padding: 0.55rem 0.5rem; border-bottom: 1px solid #f0eee9; text-align: left;
+        }
+        .detail-body th { font-size: 0.8rem; text-transform: uppercase; color: #888; }
+        .detail-body td.qte, .detail-body th.qte { text-align: center; }
+        .detail-body td.sous-total { text-align: right; font-weight: 600; color: #b04a1a; }
+        .detail-body tfoot td { border: none; font-weight: 700; padding-top: 0.75rem; }
+        .detail-body tfoot .montant { color: #b04a1a; text-align: right; font-size: 1.15rem; }
+
+        .detail-footer {
+            padding: 1rem 1.25rem; background: #fdf7f3;
+            border-top: 1px solid #f0eee9;
+            display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;
+        }
+        .detail-footer label {
+            display: flex; align-items: center; gap: 0.5rem;
+            font-weight: 500; color: #555;
+        }
+        .detail-footer select {
+            padding: 0.6rem 0.75rem; border: 1px solid #d9d4cc;
+            border-radius: 6px; font-size: 1rem; background: #fff;
+        }
+        .detail-footer select:focus {
+            outline: none; border-color: #b04a1a;
+            box-shadow: 0 0 0 3px rgba(176, 74, 26, 0.15);
+        }
+        .btn-payer {
+            margin-left: auto;
+            padding: 0.7rem 1.5rem; border: none; border-radius: 6px;
+            background: #1e7d34; color: #fff; font-size: 1rem; font-weight: 700;
+            cursor: pointer; transition: background 0.15s;
+        }
+        .btn-payer:hover { background: #15602a; }
+        .btn-payer:disabled { opacity: 0.5; cursor: wait; }
+
+        .vide { padding: 2rem; text-align: center; color: #999; font-style: italic; }
+    </style>
+</head>
+<body>
+
+    <header class="entete">
+        <h1>{{ titre }}</h1>
+        <a href="/" class="lien">← Retour au catalogue</a>
+    </header>
+
+    {% if succes %}<div class="alerte succes">{{ succes }}</div>{% endif %}
+    {% if erreur %}<div class="alerte erreur">{{ erreur }}</div>{% endif %}
+
+    <div class="bloc" id="app">
+        <div class="recherche">
+            <label for="recherche">Rechercher une commande</label>
+            <input id="recherche" type="text" autocomplete="off"
+                   placeholder="N° commande, id, table, nom du client…">
+            <div class="suggestions" id="suggestions"></div>
+        </div>
+
+        <div id="detail" style="display:none;"></div>
+    </div>
+
+    <script>
+    (function () {
+        const input       = document.getElementById('recherche');
+        const suggestions = document.getElementById('suggestions');
+        const detail      = document.getElementById('detail');
+        let   timer       = null;
+        let   requeteSeq  = 0;
+
+        async function api(url) {
+            const res  = await fetch(url);
+            const json = await res.json();
+            if (!res.ok) throw new Error(json.error?.message || 'Erreur');
+            return json.data;
+        }
+
+        // ── Autocomplete ────────────────────────────────
+        input.addEventListener('input', () => {
+            clearTimeout(timer);
+            const q = input.value.trim();
+            timer = setTimeout(() => rechercher(q), 250);
+        });
+
+        // Champ vide → afficher toutes les commandes en attente
+        input.addEventListener('focus', () => {
+            if (input.value.trim() === '') {
+                rechercher('');
+            }
+        });
+
+        async function rechercher(q) {
+            const seq = ++requeteSeq;
+            try {
+                const results = await api(
+                    '/api/commandes/recherche?q=' + encodeURIComponent(q)
+                );
+                if (seq !== requeteSeq) return; // réponse obsolète
+                afficherSuggestions(results);
+            } catch (e) {
+                console.error('Recherche :', e.message);
+            }
+        }
+
+        function afficherSuggestions(results) {
+            if (!results.length) {
+                suggestions.innerHTML = '<div class="vide-sugg">Aucune commande trouvée.</div>';
+                suggestions.classList.add('ouvert');
+                return;
+            }
+            suggestions.innerHTML = results.map(cmd => {
+                const client = cmd.client
+                    ? `${cmd.client.prenom ?? ''} ${cmd.client.nom}`.trim()
+                    : '—';
+                return `<div class="suggestion" data-id="${cmd.id}">
+                    <span class="total">${cmd.total_fmt}</span>
+                    <div class="numero">${cmd.numeroCommande}</div>
+                    <div class="meta">
+                        Table ${cmd.numeroTable} · ${client} · ${cmd.dateCommande}
+                    </div>
+                </div>`;
+            }).join('');
+            suggestions.classList.add('ouvert');
+
+            suggestions.querySelectorAll('.suggestion').forEach(el => {
+                el.addEventListener('click', () => {
+                    const id = el.dataset.id;
+                    suggestions.classList.remove('ouvert');
+                    input.value = el.querySelector('.numero').textContent;
+                    chargerDetail(id);
+                });
+            });
+        }
+
+        // ── Détail de la commande sélectionnée ──────────
+        async function chargerDetail(id) {
+            detail.style.display = 'block';
+            detail.innerHTML = '<div class="vide">Chargement…</div>';
+            try {
+                const cmd = await api('/api/commandes/' + id);
+                afficherDetail(cmd);
+            } catch (e) {
+                detail.innerHTML = `<div class="vide">${e.message}</div>`;
+            }
+        }
+
+        function afficherDetail(cmd) {
+            const client = cmd.client
+                ? `${cmd.client.prenom ?? ''} ${cmd.client.nom}`.trim()
+                : 'Client non identifié';
+
+            const lignesHtml = cmd.lignes.map(l => `
+                <tr>
+                    <td>${l.plat}</td>
+                    <td class="qte">${l.quantite}</td>
+                    <td style="text-align:right; color:#777;">${l.prix_fmt}</td>
+                    <td class="sous-total">${l.sous_total_fmt}</td>
+                </tr>
+            `).join('');
+
+            const modesOptions = (window.__MODES__ || []).map(m =>
+                `<option value="${m.id}">${m.libelle}</option>`
+            ).join('');
+
+            detail.innerHTML = `
+                <div class="detail-header">
+                    <span class="numero">${cmd.numeroCommande}</span>
+                    <span class="meta">Table ${cmd.numeroTable} · ${client} · ${cmd.dateCommande}</span>
+                </div>
+                <div class="detail-body">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Plat</th>
+                                <th class="qte" style="width:80px;">Qté</th>
+                                <th style="width:110px; text-align:right;">P.U.</th>
+                                <th style="width:130px; text-align:right;">Sous-total</th>
+                            </tr>
+                        </thead>
+                        <tbody>${lignesHtml}</tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="3">Total</td>
+                                <td class="montant">${cmd.total_fmt}</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+                <form method="post" action="/caisse/payer" class="detail-footer">
+                    <input type="hidden" name="idCommande" value="${cmd.id}">
+                    <label>
+                        Mode de paiement
+                        <select name="idModePaiement" required>
+                            <option value="">— Choisir —</option>
+                            ${modesOptions}
+                        </select>
+                    </label>
+                    <button type="submit" class="btn-payer">
+                        Encaisser ${cmd.total_fmt}
+                    </button>
+                </form>
+            `;
+
+            detail.querySelector('form').addEventListener('submit', (e) => {
+                const btn = e.target.querySelector('.btn-payer');
+                btn.disabled = true;
+                btn.textContent = 'Encaissement…';
+            });
+        }
+
+        // ── Fermer le dropdown au clic extérieur ───────
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.recherche')) {
+                suggestions.classList.remove('ouvert');
+            }
+        });
+
+        // ── Modes de paiement injectés par Twig ────────
+        window.__MODES__ = {{ modes|json_encode|raw }};
+    })();
+    </script>
+
+</body>
+</html>

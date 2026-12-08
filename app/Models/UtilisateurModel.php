@@ -25,7 +25,7 @@ class UtilisateurModel
         return (int) $db->lastInsertId();
     }
 
-        public static function verifier(string $email, string $mdp): ?array
+    public static function verifier(string $email, string $mdp): ?array
     {
         $db = \Flight::db();
 
@@ -45,7 +45,7 @@ class UtilisateurModel
         return $utilisateur;
     }
 
-        public static function enregistrerEchec(string $email): void
+    public static function enregistrerEchec(string $email): void
     {
         $stmt = \Flight::db()->prepare(
             'INSERT INTO tentatives_connexion (email) VALUES (?)'
@@ -70,5 +70,4 @@ class UtilisateurModel
         );
         $stmt->execute([$email]);
     }
-
 }
