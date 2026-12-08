@@ -1,0 +1,90 @@
+{% extends 'layouts/base.twig' %}
+
+{% block titre %}{{ titre }} — Le Comptoir{% endblock %}
+
+{% block body %}
+
+<div class="entete">
+    <h1>Modifier un plat</h1>
+    <a href="/" class="lien">← Retour à la carte</a>
+</div>
+
+{# ─── Sélection du plat ────────────────────────────── #}
+<div class="bloc">
+    <div class="filtre">
+        <label for="plat-select">Choisir un plat à modifier</label>
+        <form method="get" action="/plats/modifier">
+            <select name="id" id="plat-select" class="filtre-select"
+                    onchange="this.form.submit()">
+                <option value="">— Sélectionner un plat —</option>
+                {% for p in plats %}
+                    <option value="{{ p.id }}"
+                            {{ plat and plat.id == p.id ? 'selected' : '' }}>
+                        {{ p.categorie_libelle }} · {{ p.libelle }}
+                        ({{ p.prix_fmt }}){% if p.desactiver %} — désactivé{% endif %}
+                    </option>
+                {% endfor %}
+            </select>
+            <noscript>
+                <button type="submit" class="btn btn-secondaire" style="margin-top: 0.75rem;">
+                    Afficher
+                </button>
+            </noscript>
+        </form>
+    </div>
+</div>
+
+{# ─── Formulaire d'édition ─────────────────────────── #}
+{% if plat %}
+    <div class="bloc formulaire">
+        <h2>Modifier « {{ plat.libelle }} »</h2>
+        <form method="post" action="/plats/modifier" autocomplete="off">
+            <input type="hidden" name="id" value="{{ plat.id }}">
+
+            <label>
+                Libellé
+                <input type="text" name="libelle" required maxlength="255"
+                       value="{{ plat.libelle }}">
+            </label>
+
+            <label>
+                Catégorie
+                <select name="idCategorie" required>
+                    {% for cat in categories %}
+                        <option value="{{ cat.id }}"
+                                {{ cat.id == plat.idCategorie ? 'selected' : '' }}>
+                            {{ cat.libelle }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </label>
+
+            <label>
+                Prix (€)
+                <input type="number" name="prix" required min="1" step="1"
+                       value="{{ plat.prix ?? 0 }}">
+            </label>
+
+            <label class="checkbox-line">
+                <input type="checkbox" name="desactiver" value="1"
+                       {{ plat.desactiver ? 'checked' : '' }}>
+                Désactiver ce plat (masqué de la carte)
+            </label>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primaire">
+                    Enregistrer les modifications
+                </button>
+                <a href="/plats/modifier" class="btn btn-secondaire">
+                    Annuler
+                </a>
+            </div>
+        </form>
+    </div>
+{% else %}
+    <div class="bloc vide">
+        Sélectionnez un plat ci-dessus pour le modifier.
+    </div>
+{% endif %}
+
+{% endblock %}
