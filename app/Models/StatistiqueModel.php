@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Models;
 
 class StatistiqueModel
@@ -6,9 +7,9 @@ class StatistiqueModel
     // Filtre commun pour ne prendre que les commandes validées (id 2)
     private static function getWhereClause(string $dateDebut, string $dateFin): array
     {
-        $where = "WHERE c.idStatusCommande = 2"; 
+        $where = "WHERE c.idStatusCommande = 2";
         $params = [];
-        
+
         if (!empty($dateDebut)) {
             $where .= " AND date(c.dateCommande) >= date(?)";
             $params[] = $dateDebut;
@@ -103,24 +104,51 @@ class StatistiqueModel
     }
 
     // Liste détaillée avec pagination (Besoin 4)
-    public static function getCommandesDetaillees(string $dateDebut = '', string $dateFin = '', int $limit = 20, int $offset = 0): array
-    {
+    public static function getCommandesDetaillees(
+        string $dateDebut = '',
+        string $dateFin = '',
+        string $statut = '',
+        int $limit = 20,
+        int $offset = 0
+    ): array {
         $db = \Flight::db();
-        $filtre = self::getWhereClause($dateDebut, $dateFin);
-        $sql = "SELECT c.numeroCommande, c.dateCommande, t.numeroTable, u.nom, u.prenom, p.montant
+
+        $where  = "WHERE 1 = 1";
+        $params = [];
+
+        if ($statut !== '') {
+            $where   .= " AND s.libelle = ?";
+            $params[] = $statut;
+        }
+        if ($dateDebut !== '') {
+            $where   .= " AND date(c.dateCommande) >= date(?)";
+            $params[] = $dateDebut;
+        }
+        if ($dateFin !== '') {
+            $where   .= " AND date(c.dateCommande) <= date(?)";
+            $params[] = $dateFin;
+        }
+
+        $sql = "SELECT c.numeroCommande, c.dateCommande, t.numeroTable,
+                       u.nom, u.prenom, s.libelle AS statut,
+                       (SELECT SUM(p.montant) FROM paiements p WHERE p.idCommande = c.id) AS montant,
+                       (SELECT GROUP_CONCAT(pl.libelle || ' x' || lc.quantite, ', ')
+                          FROM ligne_commandes lc
+                          JOIN historique_plat hp ON hp.id = lc.idHistorique_plat
+                          JOIN plats pl ON pl.id = hp.idPlat
+                         WHERE lc.idCommande = c.id) AS detail
                 FROM commandes c
                 JOIN tables t ON c.idTable = t.id
                 JOIN utilisateurs u ON c.idUtilisateur = u.id
-                LEFT JOIN paiements p ON p.idCommande = c.id
-                {$filtre['where']}
+                JOIN status_commande s ON c.idStatusCommande = s.id
+                {$where}
                 ORDER BY c.dateCommande DESC
-                LIMIT {$limit} OFFSET {$offset}";
+                LIMIT " . (int) $limit . " OFFSET " . (int) $offset;
         $stmt = $db->prepare($sql);
-        $stmt->execute($filtre['params']);
+        $stmt->execute($params);
         return $stmt->fetchAll();
     }
-
-        public static function getCaParPeriode(string $granularite, string $dateDebut = '', string $dateFin = ''): array
+    public static function getCaParPeriode(string $granularite, string $dateDebut = '', string $dateFin = ''): array
     {
         $formats = [
             'jour'    => '%Y-%m-%d',
