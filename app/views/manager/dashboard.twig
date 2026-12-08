@@ -1,187 +1,193 @@
 {% extends 'base.twig' %}
 
-{% block content %}
-<h1>Tableau de bord - Manager</h1>
+{% block body %}
+    <h1>Tableau de bord - Manager</h1>
 
+    <form method="GET" action="/manager/dashboard" class="carte carte-corps formulaire-ligne">
+        <label>
+            Date de début
+            <input type="date" id="date_debut" name="date_debut" value="{{ date_debut }}">
+        </label>
 
+        <label>
+            Date de fin
+            <input type="date" id="date_fin" name="date_fin" value="{{ date_fin }}">
+        </label>
 
-{# Formulaire de filtre #}
-<form method="GET" action="/manager/dashboard" class="filtre-form">
-    <div>
-        <label for="date_debut">Date de début :</label>
-        <input type="date" id="date_debut" name="date_debut" value="{{ date_debut }}">
+        <label>
+            Regrouper par
+            <select id="periode" name="periode">
+                <option value="jour" {{ granularite=='jour' ? 'selected' }}>Jour</option>
+                <option value="semaine" {{ granularite=='semaine' ? 'selected' }}>Semaine</option>
+                <option value="mois" {{ granularite=='mois' ? 'selected' }}>Mois</option>
+            </select>
+        </label>
+
+        <button type="submit" class="btn btn-primaire">Filtrer</button>
+        <a href="/manager/dashboard" class="btn btn-secondaire">Réinitialiser</a>
+    </form>
+
+    {% if erreurs %}
+    <div class="alerte erreur">
+        {% for erreur in erreurs %}
+        <div>{{ erreur }}</div>
+        {% endfor %}
     </div>
-    <div>
-        <label for="date_fin">Date de fin :</label>
-        <input type="date" id="date_fin" name="date_fin" value="{{ date_fin }}">
-    </div>
-    <div>
-        <label for="periode">Regrouper par :</label>
-        <select id="periode" name="periode">
-            <option value="jour" {{ granularite=='jour' ? 'selected' }}>Jour</option>
-            <option value="semaine" {{ granularite=='semaine' ? 'selected' }}>Semaine</option>
-            <option value="mois" {{ granularite=='mois' ? 'selected' }}>Mois</option>
-        </select>
+    {% endif %}
+
+    <div class="kpi-grille">
+        <div class="carte kpi">
+            <h3 class="kpi-titre">Chiffre d'affaires</h3>
+            <p class="kpi-valeur">{{ stats.ca|number_format(2, ',', ' ') }} </p>
+        </div>
+        <div class="carte kpi">
+            <h3 class="kpi-titre">Commandes</h3>
+            <p class="kpi-valeur">{{ stats.nb_commandes }}</p>
+        </div>
+        <div class="carte kpi">
+            <h3 class="kpi-titre">Panier moyen</h3>
+            <p class="kpi-valeur">{{ stats.panier_moyen|number_format(2, ',', ' ') }} </p>
+        </div>
     </div>
 
-    <button type="submit">Filtrer</button>
-    <a href="/manager/dashboard">Réinitialiser</a>
-</form>
+    <div class="grille">
+        <section class="carte">
+            <h2 class="carte-entete">Top des plats vendus</h2>
+            {% if stats.top_plats is empty %}
+            <p class="vide">Aucune vente sur cette période.</p>
+            {% else %}
+            <table class="tableau tableau-clair">
+                <thead>
+                    <tr>
+                        <th>Plat</th>
+                        <th class="texte-droite">Quantité vendue</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for plat in stats.top_plats %}
+                    <tr>
+                        <td>{{ plat.libelle }}</td>
+                        <td class="texte-droite">{{ plat.total_vendu }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% endif %}
+        </section>
 
-{% if erreurs %}
-<div class="alert alert-danger">
-    {% for erreur in erreurs %}
-    <p>{{ erreur }}</p>
-    {% endfor %}
-</div>
-{% endif %}
+        <section class="carte">
+            <h2 class="carte-entete">Ventes par catégorie</h2>
+            {% if stats.ventes_categories is empty %}
+            <p class="vide">Aucune vente sur cette période.</p>
+            {% else %}
+            <table class="tableau tableau-clair">
+                <thead>
+                    <tr>
+                        <th>Catégorie</th>
+                        <th class="texte-droite">Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for cat in stats.ventes_categories %}
+                    <tr>
+                        <td>{{ cat.libelle }}</td>
+                        <td class="texte-droite nowrap">{{ cat.total|number_format(2, ',', ' ') }} </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% endif %}
+        </section>
+    </div>
 
-{# KPIs #}
-<div class="kpi-container">
-    <div class="kpi-card">
-        <h3>Chiffre d'affaires</h3>
-        <p>{{ stats.ca|number_format(2, ',', ' ') }} FCFA</p>
-    </div>
-    <div class="kpi-card">
-        <h3>Commandes</h3>
-        <p>{{ stats.nb_commandes }}</p>
-    </div>
-    <div class="kpi-card">
-        <h3>Panier moyen</h3>
-        <p>{{ stats.panier_moyen|number_format(2, ',', ' ') }} FCFA</p>
-    </div>
-</div>
-
-<div class="grid-2-cols">
-    {# Top Plats #}
-    <div class="card">
-        <h2>Top des plats vendus</h2>
-        {% if stats.top_plats is empty %}
-        <p>Aucune vente sur cette période.</p>
+    <section class="carte">
+        <h2 class="carte-entete">Chiffre d'affaires par {{ granularite }}</h2>
+        {% if stats.ca_periode is empty %}
+        <p class="vide">Aucune vente sur cette période.</p>
         {% else %}
-        <table>
+        <table class="tableau tableau-clair">
             <thead>
                 <tr>
-                    <th>Plat</th>
-                    <th>Quantité vendue</th>
+                    <th>Période</th>
+                    <th class="texte-droite">Commandes</th>
+                    <th class="texte-droite">Chiffre d'affaires</th>
                 </tr>
             </thead>
-            <tbody>
-                {% for plat in stats.top_plats %}
-                <tr>
-                    <td>{{ plat.libelle }}</td>
-                    <td>{{ plat.total_vendu }}</td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-        {% endif %}
-    </div>
-
-    {# Ventes par catégorie #}
-    <div class="card">
-        <h2>Ventes par catégorie</h2>
-        {% if stats.ventes_categories is empty %}
-        <p>Aucune vente sur cette période.</p>
-        {% else %}
-        <table>
-            <thead>
-                <tr>
-                    <th>Catégorie</th>
-                    <th>Total</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for cat in stats.ventes_categories %}
-                <tr>
-                    <td>{{ cat.libelle }}</td>
-                    <td>{{ cat.total|number_format(2, ',', ' ') }} FCFA</td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-        {% endif %}
-    </div>
-</div>
-
-{# Chiffre d'affaires par période #}
-<div class="card">
-    <h2>Chiffre d'affaires par {{ granularite }}</h2>
-    {% if stats.ca_periode is empty %}
-        <p>Aucune vente sur cette période.</p>
-    {% else %}
-        <table>
-            <thead><tr><th>Période</th><th>Commandes</th><th>Chiffre d'affaires</th></tr></thead>
             <tbody>
                 {% for ligne in stats.ca_periode %}
-                    <tr>
-                        <td>{{ ligne.periode }}</td>
-                        <td>{{ ligne.nb_commandes }}</td>
-                        <td>{{ ligne.total|number_format(2, ',', ' ') }} FCFA</td>
-                    </tr>
+                <tr>
+                    <td>{{ ligne.periode }}</td>
+                    <td class="texte-droite">{{ ligne.nb_commandes }}</td>
+                    <td class="texte-droite nowrap">{{ ligne.total|number_format(2, ',', ' ') }} </td>
+                </tr>
                 {% endfor %}
             </tbody>
         </table>
-    {% endif %}
-</div>
+        {% endif %}
+    </section>
 
-{# Ventes par employé #}
-<div class="card">
-    <h2>Ventes par employé</h2>
-    {% if stats.ventes_employes is empty %}
-    <p>Aucune vente sur cette période.</p>
-    {% else %}
-    <table>
-        <thead>
-            <tr>
-                <th>Employé</th>
-                <th>Chiffre d'affaires</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for emp in stats.ventes_employes %}
-            <tr>
-                <td>{{ emp.prenom }} {{ emp.nom }}</td>
-                <td>{{ emp.total|number_format(2, ',', ' ') }} FCFA</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-    {% endif %}
-</div>
+    <section class="carte">
+        <h2 class="carte-entete">Ventes par employé</h2>
+        {% if stats.ventes_employes is empty %}
+        <p class="vide">Aucune vente sur cette période.</p>
+        {% else %}
+        <table class="tableau tableau-clair">
+            <thead>
+                <tr>
+                    <th>Employé</th>
+                    <th class="texte-droite">Chiffre d'affaires</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for emp in stats.ventes_employes %}
+                <tr>
+                    <td>{{ emp.prenom }} {{ emp.nom }}</td>
+                    <td class="texte-droite nowrap">{{ emp.total|number_format(2, ',', ' ') }} </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% endif %}
+    </section>
 
-<div style="margin-top: 20px;">
-    <a href="/manager/commandes">Voir la liste détaillée des commandes &rarr;</a>
-</div>
-{# Tâche 7.1 : Graphique d'évolution des ventes #}
-<div class="card" style="margin-top: 20px;">
-    <h2>Évolution du Chiffre d'affaires</h2>
-    <canvas id="caChart" width="400" height="150"></canvas>
-</div>
-{% endblock %}
+    <div>
+        <a href="/manager/commandes" class="lien">Voir la liste détaillée des commandes &rarr;</a>
+    </div>
 
-{% block scripts %}
-<script>
-    document.addEventListener("DOMContentLoaded", function() {
-        const ctx = document.getElementById('caChart').getContext('2d');
-        const labels = {{ stats.ca_periode|map(l => l.periode)|json_encode|raw }};
-        const dataCA = {{ stats.ca_periode|map(l => l.total)|json_encode|raw }};
+    <section class="carte">
+        <h2 class="carte-entete">Évolution du Chiffre d'affaires</h2>
+        <div class="carte-corps">
+            <canvas id="caChart" width="400" height="150"></canvas>
+        </div>
+    </section>
 
-        new Chart(ctx, {
-            type: 'line',
-            data: {
-                labels: labels,
-                datasets: [{
-                    label: "Chiffre d'affaires (FCFA)",
-                    data: dataCA,
-                    borderColor: 'rgba(75, 192, 192, 1)',
-                    backgroundColor: 'rgba(75, 192, 192, 0.2)',
-                    tension: 0.1,
-                    fill: true
-                }]
-            },
-            options: { responsive: true, scales: { y: { beginAtZero: true } } }
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const ctx = document.getElementById('caChart').getContext('2d');
+
+            const labels = {{ stats.ca_periode|map(l => l.periode)|json_encode|raw }};
+            const dataCA = {{ stats.ca_periode|map(l => l.total)|json_encode|raw }};
+
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Chiffre d\'affaires ()',
+                        data: dataCA,
+                        borderColor: '#b04a1a',
+                        backgroundColor: 'rgba(176, 74, 26, 0.15)',
+                        tension: 0.1,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: { beginAtZero: true }
+                    }
+                }
+            });
         });
-    });
-</script>
+    </script>
 {% endblock %}

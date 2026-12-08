@@ -2,38 +2,36 @@
 
 {% block title %}Catalogue — Manager{% endblock %}
 
-{% block content %}
-<h1>Gestion du catalogue</h1>
+{% block body %}
+    <h1>Gestion du catalogue</h1>
 
-{# FORMULAIRE D'AJOUT (Besoin 6 PDF) #}
-<fieldset style="border:1px solid #ddd; padding:15px; margin-bottom:20px;">
-    <legend><strong>Ajouter un plat</strong></legend>
-    <form method="POST" action="/manager/plats/ajouter" style="display:flex; gap:10px; flex-wrap:wrap;">
-        <input type="text" name="libelle" placeholder="Libellé du plat" required minlength="2" maxlength="80">
-        <select name="idCategorie" required>
-            <option value="">— Catégorie —</option>
-            {% for cat in categories %}
+    <section class="carte">
+        <h2 class="carte-entete">Ajouter un plat</h2>
+        <form method="POST" action="/manager/plats/ajouter" class="carte-corps formulaire-ligne">
+            <input type="text" name="libelle" placeholder="Libellé du plat" required minlength="2" maxlength="80">
+            <select name="idCategorie" required>
+                <option value="">— Catégorie —</option>
+                {% for cat in categories %}
                 <option value="{{ cat.id }}">{{ cat.libelle }}</option>
-            {% endfor %}
-        </select>
-        <input type="number" name="prix" placeholder="Prix (FCFA)" required min="1" step="1">
-        <button type="submit">Ajouter</button>
-    </form>
-</fieldset>
+                {% endfor %}
+            </select>
+            <input type="number" name="prix" placeholder="Prix" required min="1" step="1">
+            <button type="submit" class="btn btn-primaire">Ajouter</button>
+        </form>
+    </section>
 
-{# LISTE DES PLATS PAR CATÉGORIE #}
-{% for idCat, cat in platsParCategorie %}
-    <div class="card" style="margin-bottom:20px;">
-        <h2>{{ cat.categorie_libelle }}</h2>
+    {% for idCat, cat in platsParCategorie %}
+    <section class="carte">
+        <h2 class="carte-entete">{{ cat.categorie_libelle }}</h2>
         {% if cat.plats is empty %}
-            <p><em>Aucun plat dans cette catégorie.</em></p>
+        <p class="vide">Aucun plat dans cette catégorie.</p>
         {% else %}
-        <table>
+        <table class="tableau tableau-clair">
             <thead>
                 <tr>
                     <th>Libellé</th>
-                    <th>Statut</th>
-                    <th>Actions</th>
+                    <th class="col-m">Statut</th>
+                    <th class="col-l texte-droite">Actions</th>
                 </tr>
             </thead>
             <tbody>
@@ -42,14 +40,14 @@
                     <td>{{ plat.libelle }}</td>
                     <td>
                         {% if plat.desactiver %}
-                            <span style="color:#b04a1a;">Désactivé</span>
+                        <span class="badge">Désactivé</span>
                         {% else %}
-                            <span style="color:green;">Actif</span>
+                        <span class="badge badge-succes">Actif</span>
                         {% endif %}
                     </td>
-                    <td>
-                        <form method="POST" action="/manager/plats/{{ plat.id }}/toggle" style="display:inline;">
-                            <button type="submit">
+                    <td class="texte-droite">
+                        <form method="POST" action="/manager/plats/{{ plat.id }}/toggle">
+                            <button type="submit" class="btn btn-petit {{ plat.desactiver ? 'btn-secondaire' : 'btn-danger' }}">
                                 {% if plat.desactiver %}Activer{% else %}Désactiver{% endif %}
                             </button>
                         </form>
@@ -59,10 +57,8 @@
             </tbody>
         </table>
         {% endif %}
-    </div>
-{% endfor %}
-
-{% if platsParCategorie is empty %}
-    <p><em>Aucun plat enregistré. Utilisez le formulaire ci-dessus pour en ajouter.</em></p>
-{% endif %}
+    </section>
+    {% else %}
+    <p class="vide">Aucun plat enregistré. Utilisez le formulaire ci-dessus pour en ajouter.</p>
+    {% endfor %}
 {% endblock %}
