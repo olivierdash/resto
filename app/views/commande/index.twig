@@ -1,105 +1,7 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <style>
-        * { box-sizing: border-box; }
-        body {
-            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-            background: #f7f5f2; color: #2b2b2b; margin: 0; padding: 2rem;
-        }
-        h1 { text-align: center; font-size: 2rem; margin-bottom: 2rem; color: #b04a1a; }
+{% extends 'base.twig' %}
 
-        .alerte {
-            max-width: 700px; margin: 0 auto 1.5rem;
-            padding: 0.85rem 1.25rem; border-radius: 8px; font-weight: 500;
-        }
-        .alerte.succes { background: #e4f6e7; color: #1e7d34; border: 1px solid #b8e5c1; }
-        .alerte.erreur { background: #fdeaea; color: #a12626; border: 1px solid #f4c1c1; }
-
-        .bloc {
-            max-width: 700px;
-            margin: 0 auto 1.5rem;
-            background: #fff;
-            border-radius: 10px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-            overflow: hidden;
-        }
-
-        table { width: 100%; border-collapse: collapse; }
-        th, td { padding: 0.85rem 1.25rem; text-align: left; border-bottom: 1px solid #f0eee9; }
-        th { background: #b04a1a; color: #fff; font-weight: 600; }
-        tbody tr:last-child td { border-bottom: none; }
-
-        td.qte-cell { text-align: center; white-space: nowrap; }
-
-        .qte-valeur {
-            display: inline-block;
-            min-width: 2rem;
-            font-weight: 600;
-            color: #b04a1a;
-            text-align: center;
-        }
-
-        .btn-qte {
-            width: 30px; height: 30px;
-            border-radius: 50%;
-            border: 1px solid #d9d4cc;
-            background: #fff;
-            color: #b04a1a;
-            font-size: 1.05rem;
-            font-weight: 600;
-            cursor: pointer;
-            line-height: 1;
-            vertical-align: middle;
-            transition: background 0.15s, transform 0.15s;
-        }
-        .btn-qte:hover  { background: #fdf7f3; }
-        .btn-qte:active { transform: scale(0.9); }
-        .btn-qte:disabled { opacity: 0.4; cursor: wait; }
-        .btn-qte.btn-plus  { background: #b04a1a; color: #fff; border-color: #b04a1a; }
-        .btn-qte.btn-plus:hover { background: #923c14; }
-
-        .vide { padding: 2rem; text-align: center; color: #999; font-style: italic; }
-
-        .total-ligne {
-            display: flex; justify-content: space-between; align-items: center;
-            padding: 1rem 1.25rem;
-            background: #fdf7f3;
-            border-top: 1px solid #f0eee9;
-            font-weight: 600;
-        }
-        .total-ligne .montant {
-            font-size: 1.15rem;
-            color: #b04a1a;
-        }
-
-        .actions {
-            max-width: 700px; margin: 0 auto;
-            display: flex; gap: 1rem; justify-content: space-between; flex-wrap: wrap;
-        }
-
-        .btn {
-            padding: 0.65rem 1.25rem; border: none; border-radius: 6px;
-            font-size: 1rem; font-weight: 600; cursor: pointer; text-decoration: none;
-            display: inline-block; transition: background 0.15s;
-        }
-        .btn-primaire   { background: #b04a1a; color: #fff; }
-        .btn-primaire:hover { background: #923c14; }
-        .btn-danger     { background: #e0e0e0; color: #a12626; }
-        .btn-danger:hover { background: #fdeaea; }
-        .btn-secondaire { background: #fff; color: #b04a1a; border: 1px solid #d9d4cc; }
-        .btn-secondaire:hover { background: #fdf7f3; }
-
-        form.inline { display: inline; }
-    </style>
-</head>
-<body>
-
-    {% if succes %}<div class="alerte succes">{{ succes }}</div>{% endif %}
-    {% if erreur %}<div class="alerte erreur">{{ erreur }}</div>{% endif %}
-
-    {# ── État vide (affiché si la commande est vide au chargement) ── #}
+{% block body %}
+     {# ── État vide (affiché si la commande est vide au chargement) ── #}
     <div class="bloc vide" id="commande-vide"
          style="{{ lignes is empty ? '' : 'display:none;' }}">
         Votre commande est vide.
@@ -151,11 +53,6 @@
 </div>
     </div>
 
-    {# ── Actions (masquées si commande vide) ── #}
-    <div class="actions" id="commande-actions"
-         style="{{ lignes is empty ? 'display:none;' : '' }}">
-    <a href="/" class="btn btn-secondaire">Continuer les achats</a>
-
     <form method="post" action="/commande/enregistrer"
           style="display:flex; gap:1rem; align-items:center; flex-wrap:wrap;"
           onsubmit="return confirm('Enregistrer la commande ?');">
@@ -185,7 +82,6 @@
 (function () {
     const blocCommande = document.getElementById('commande-bloc');
     const blocVide     = document.getElementById('commande-vide');
-    const blocActions  = document.getElementById('commande-actions');
     const totalPrixEl  = document.getElementById('commande-total-prix');
     const totalArtEl   = document.getElementById('commande-total');
 
@@ -215,9 +111,8 @@
 
     function basculerVideSiNecessaire() {
         if (!document.querySelector('#commande-bloc tbody tr')
-            && blocCommande && blocVide && blocActions) {
+            && blocCommande && blocVide) {
             blocCommande.style.display = 'none';
-            blocActions.style.display  = 'none';
             blocVide.style.display     = 'block';
         }
     }
@@ -251,5 +146,4 @@
 })();
 </script>
 
-</body>
-</html>
+{% endblock %}
