@@ -59,7 +59,11 @@ Flight::group('/api/panier', function () {
 });
 
 Flight::group('', function () {
-    Flight::route('POST /plats', [PlatsController::class, 'ajouter']);
+    Flight::group('/plats', function () {
+        Flight::route('POST /ajouter',   [PlatsController::class, 'ajouter']);
+        Flight::route('GET /modifier',   [PlatsController::class, 'modifier']);
+        Flight::route('POST /modifier',  [PlatsController::class, 'enregistrerModification']);
+    });
 
     Flight::group('/manager', function () {
         Flight::route('GET /dashboard', [StatistiqueController::class, 'dashboard']);
