@@ -102,4 +102,9 @@ Flight::map('notFound', function () {
     ]);
 });
 
+// Routes catalogue manager
+Flight::route('GET /manager/catalogue', [PlatsController::class, 'catalogue']);
+Flight::route('POST /manager/plats/ajouter', [PlatsController::class, 'ajouter']);
+Flight::route('POST /manager/plats/@id/toggle', [PlatsController::class, 'toggle']);
+
 Flight::start();

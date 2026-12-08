@@ -1,0 +1,68 @@
+{% extends 'base.twig' %}
+
+{% block title %}Catalogue — Manager{% endblock %}
+
+{% block content %}
+<h1>Gestion du catalogue</h1>
+
+{# FORMULAIRE D'AJOUT (Besoin 6 PDF) #}
+<fieldset style="border:1px solid #ddd; padding:15px; margin-bottom:20px;">
+    <legend><strong>Ajouter un plat</strong></legend>
+    <form method="POST" action="/manager/plats/ajouter" style="display:flex; gap:10px; flex-wrap:wrap;">
+        <input type="text" name="libelle" placeholder="Libellé du plat" required minlength="2" maxlength="80">
+        <select name="idCategorie" required>
+            <option value="">— Catégorie —</option>
+            {% for cat in categories %}
+                <option value="{{ cat.id }}">{{ cat.libelle }}</option>
+            {% endfor %}
+        </select>
+        <input type="number" name="prix" placeholder="Prix (FCFA)" required min="1" step="1">
+        <button type="submit">Ajouter</button>
+    </form>
+</fieldset>
+
+{# LISTE DES PLATS PAR CATÉGORIE #}
+{% for idCat, cat in platsParCategorie %}
+    <div class="card" style="margin-bottom:20px;">
+        <h2>{{ cat.categorie_libelle }}</h2>
+        {% if cat.plats is empty %}
+            <p><em>Aucun plat dans cette catégorie.</em></p>
+        {% else %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Libellé</th>
+                    <th>Statut</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for plat in cat.plats %}
+                <tr>
+                    <td>{{ plat.libelle }}</td>
+                    <td>
+                        {% if plat.desactiver %}
+                            <span style="color:#b04a1a;">Désactivé</span>
+                        {% else %}
+                            <span style="color:green;">Actif</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <form method="POST" action="/manager/plats/{{ plat.id }}/toggle" style="display:inline;">
+                            <button type="submit">
+                                {% if plat.desactiver %}Activer{% else %}Désactiver{% endif %}
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% endif %}
+    </div>
+{% endfor %}
+
+{% if platsParCategorie is empty %}
+    <p><em>Aucun plat enregistré. Utilisez le formulaire ci-dessus pour en ajouter.</em></p>
+{% endif %}
+{% endblock %}
