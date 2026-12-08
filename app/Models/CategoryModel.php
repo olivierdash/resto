@@ -44,6 +44,9 @@ class CategoryModel
      */
     public static function create(string $libelle): int
     {
+        if(self::findByLibelle($libelle) !== null) {
+            throw new \PDOException("La catégorie « {$libelle} » existe déjà.");
+        }
         $stmt = Flight::db()->prepare('INSERT INTO categories (libelle) VALUES (:libelle)');
         $stmt->execute([':libelle' => $libelle]);
         return (int) Flight::db()->lastInsertId();

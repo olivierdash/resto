@@ -53,14 +53,9 @@ class PlatModel
      */
     public static function find(int $id): ?array
     {
-        $sql = 'SELECT p.*, c.libelle AS categorie_libelle
-                FROM plats p
-                JOIN categories c ON c.id = p.idCategorie
-                WHERE p.id = :id';
-        $stmt = Flight::db()->prepare($sql);
+        $stmt = Flight::db()->prepare('SELECT * FROM v_plats WHERE id = :id');
         $stmt->execute([':id' => $id]);
-        $row = $stmt->fetch();
-        return $row ?: null;
+        return $stmt->fetch() ?: null;
     }
 
     /**
@@ -78,22 +73,6 @@ class PlatModel
             ':desactiver'  => $desactiver ? 1 : 0,
         ]);
         return (int) Flight::db()->lastInsertId();
-    }
-
-    public static function findWithPrix(int $id): ?array
-    {
-        $sql = 'SELECT p.*, c.libelle AS categorie_libelle,
-                       h.id AS historique_id, h.prix
-                FROM plats p
-                JOIN categories c ON c.id = p.idCategorie
-                LEFT JOIN historique_plat h
-                       ON h.idPlat = p.id AND h.dateFin IS NULL
-                WHERE p.id = :id
-                LIMIT 1';
-        $stmt = Flight::db()->prepare($sql);
-        $stmt->execute([':id' => $id]);
-        $row = $stmt->fetch();
-        return $row ?: null;
     }
 
     public static function historiqueCourant(int $idPlat): ?array

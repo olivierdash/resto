@@ -7,7 +7,9 @@ Flight::set('flight.handle_errors', false); // temporaire : montre les vraies er
 
 use flight\Session;
 use App\Controllers\Api\CartApiController;
+use App\Controllers\Api\CommandeSearchApiController;
 use App\Controllers\CommandeController;
+use App\Controllers\PaiementController;
 use App\Controllers\PlatsController;
 use App\Controllers\StatistiqueController;
 use App\Models\UtilisateurModel;
@@ -34,25 +36,26 @@ Flight::route('GET /',                    [PlatsController::class, 'index']);
 Flight::route('POST /plats',              [PlatsController::class, 'ajouter']);
 Flight::route('GET /commande',            [CommandeController::class, 'index']);
 Flight::route('POST /commande/vider',     [CommandeController::class, 'vider']);
-Flight::route('POST /commande/enregistrer', [CommandeController::class, 'enregistrer']);
+Flight::route('POST /commande/enregistrer',[CommandeController::class, 'enregistrer']);
+Flight::route('GET /caisse',              [PaiementController::class, 'index']);
+Flight::route('POST /caisse/payer',       [PaiementController::class, 'payer']);
+Flight::route('GET /inscription',         [UtilisateurController::class, 'inscription']);
 Flight::route('POST /inscription',        [UtilisateurController::class, 'creer']);
+Flight::route('GET /connexion',           [UtilisateurController::class, 'formulaire']);
 Flight::route('POST /connexion',          [UtilisateurController::class, 'connecter']);
-
-Flight::route('GET /connexion', function () {
-    echo Flight::twig()->render('utilisateur/sign-in.twig', [
-        'erreur' => ''
-    ]);
-});
 
 Flight::route('GET /api/panier',              [CartApiController::class, 'show']);
 Flight::route('PATCH /api/panier/lignes/@id', [CartApiController::class, 'update']);
 Flight::route('DELETE /api/panier',           [CartApiController::class, 'clear']);
 
-// Pages provisoires, pour tester la redirection (remplacées plus tard)
-Flight::route('GET /employe', function () {
-    RoleMiddleware::check(UtilisateurModel::ROLE_EMPLOYE); // Protection
-    echo Flight::twig()->render('accueil.twig', ['titre' => 'Espace employé']);
-});
+Flight::route('GET /api/commandes/recherche', [CommandeSearchApiController::class, 'rechercher']);
+Flight::route('GET /api/commandes/@id',       [CommandeSearchApiController::class, 'detail']);
+
+// Espaces par rôle : le catalogue est rendu avec les mêmes données que la page d'accueil
+Flight::route('GET /employe', [PlatsController::class, 'index']);
+Flight::route('GET /manager', [PlatsController::class, 'index']);
+
+Flight::route('POST /deconnexion', [UtilisateurController::class, 'deconnecter']);
 // Routes protégées pour le Manager (Besoin 2)
 Flight::route('GET /manager/dashboard', function () {
     // Remplacer par la logique exacte de votre middleware si différente
