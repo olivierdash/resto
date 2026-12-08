@@ -3,6 +3,8 @@
 {% block content %}
 <h1>Tableau de bord - Manager</h1>
 
+
+
 {# Formulaire de filtre #}
 <form method="GET" action="/manager/dashboard" class="filtre-form">
     <div>
@@ -13,16 +15,25 @@
         <label for="date_fin">Date de fin :</label>
         <input type="date" id="date_fin" name="date_fin" value="{{ date_fin }}">
     </div>
+    <div>
+        <label for="periode">Regrouper par :</label>
+        <select id="periode" name="periode">
+            <option value="jour" {{ granularite=='jour' ? 'selected' }}>Jour</option>
+            <option value="semaine" {{ granularite=='semaine' ? 'selected' }}>Semaine</option>
+            <option value="mois" {{ granularite=='mois' ? 'selected' }}>Mois</option>
+        </select>
+    </div>
+
     <button type="submit">Filtrer</button>
     <a href="/manager/dashboard">Réinitialiser</a>
 </form>
 
 {% if erreurs %}
-    <div class="alert alert-danger">
-        {% for erreur in erreurs %}
-            <p>{{ erreur }}</p>
-        {% endfor %}
-    </div>
+<div class="alert alert-danger">
+    {% for erreur in erreurs %}
+    <p>{{ erreur }}</p>
+    {% endfor %}
+</div>
 {% endif %}
 
 {# KPIs #}
@@ -46,16 +57,24 @@
     <div class="card">
         <h2>Top des plats vendus</h2>
         {% if stats.top_plats is empty %}
-            <p>Aucune vente sur cette période.</p>
+        <p>Aucune vente sur cette période.</p>
         {% else %}
-            <table>
-                <thead><tr><th>Plat</th><th>Quantité vendue</th></tr></thead>
-                <tbody>
-                    {% for plat in stats.top_plats %}
-                        <tr><td>{{ plat.libelle }}</td><td>{{ plat.total_vendu }}</td></tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+        <table>
+            <thead>
+                <tr>
+                    <th>Plat</th>
+                    <th>Quantité vendue</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for plat in stats.top_plats %}
+                <tr>
+                    <td>{{ plat.libelle }}</td>
+                    <td>{{ plat.total_vendu }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
         {% endif %}
     </div>
 
@@ -63,34 +82,71 @@
     <div class="card">
         <h2>Ventes par catégorie</h2>
         {% if stats.ventes_categories is empty %}
-            <p>Aucune vente sur cette période.</p>
+        <p>Aucune vente sur cette période.</p>
         {% else %}
-            <table>
-                <thead><tr><th>Catégorie</th><th>Total</th></tr></thead>
-                <tbody>
-                    {% for cat in stats.ventes_categories %}
-                        <tr><td>{{ cat.libelle }}</td><td>{{ cat.total|number_format(2, ',', ' ') }} FCFA</td></tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+        <table>
+            <thead>
+                <tr>
+                    <th>Catégorie</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for cat in stats.ventes_categories %}
+                <tr>
+                    <td>{{ cat.libelle }}</td>
+                    <td>{{ cat.total|number_format(2, ',', ' ') }} FCFA</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
         {% endif %}
     </div>
+</div>
+
+{# Chiffre d'affaires par période #}
+<div class="card">
+    <h2>Chiffre d'affaires par {{ granularite }}</h2>
+    {% if stats.ca_periode is empty %}
+        <p>Aucune vente sur cette période.</p>
+    {% else %}
+        <table>
+            <thead><tr><th>Période</th><th>Commandes</th><th>Chiffre d'affaires</th></tr></thead>
+            <tbody>
+                {% for ligne in stats.ca_periode %}
+                    <tr>
+                        <td>{{ ligne.periode }}</td>
+                        <td>{{ ligne.nb_commandes }}</td>
+                        <td>{{ ligne.total|number_format(2, ',', ' ') }} FCFA</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
 </div>
 
 {# Ventes par employé #}
 <div class="card">
     <h2>Ventes par employé</h2>
     {% if stats.ventes_employes is empty %}
-        <p>Aucune vente sur cette période.</p>
+    <p>Aucune vente sur cette période.</p>
     {% else %}
-        <table>
-            <thead><tr><th>Employé</th><th>Chiffre d'affaires</th></tr></thead>
-            <tbody>
-                {% for emp in stats.ventes_employes %}
-                    <tr><td>{{ emp.prenom }} {{ emp.nom }}</td><td>{{ emp.total|number_format(2, ',', ' ') }} FCFA</td></tr>
-                {% endfor %}
-            </tbody>
-        </table>
+    <table>
+        <thead>
+            <tr>
+                <th>Employé</th>
+                <th>Chiffre d'affaires</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for emp in stats.ventes_employes %}
+            <tr>
+                <td>{{ emp.prenom }} {{ emp.nom }}</td>
+                <td>{{ emp.total|number_format(2, ',', ' ') }} FCFA</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
     {% endif %}
 </div>
 
