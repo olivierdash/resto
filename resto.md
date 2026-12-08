@@ -13,7 +13,7 @@
 - [ ] Prévoir les statuts de commande (cree, valide, annulée) **(Fana + Olivier)**
 - [ ] Stocker le prix du plat dans `historique_plat` (pour garder l'historique si le prix change) **(Fana + Olivier)**
 - [ ] Créer le script SQL de création des tables **(Fana)**
-- [ ] Créer un jeu de données de test (plats, employés, commandes sur plusieurs jours) **(Olivier)**
+- [x] Créer un jeu de données de test (plats, employés, commandes sur plusieurs jours) **(Olivier)**
 
 ## 3. Authentification et rôles
 - [x] Page de connexion **(Olivier)**
@@ -30,14 +30,14 @@
 - [ ] Enregistrer le paiement (mode de paiement, montant) **(Fana)**
 
 ## 5. Back-end : module Résultats de ventes (Manager)
-- [ ] Chiffre d'affaires par jour / semaine / mois **(Olivier)**
-- [ ] Nombre de commandes sur une période **(Olivier)**
-- [ ] Panier moyen **(Olivier)**
-- [ ] Top des plats vendus **(Olivier)**
-- [ ] Ventes par employé **(Olivier)**
-- [ ] Ventes par catégorie **(Olivier)**
-- [ ] Filtre par période (date début / date fin) **(Olivier)**
-- [ ] Liste détaillée des commandes avec filtres **(Olivier)**
+- [x] Chiffre d'affaires par jour / semaine / mois **(Olivier)**
+- [x] Nombre de commandes sur une période **(Olivier)**
+- [x] Panier moyen **(Olivier)**
+- [x] Top des plats vendus **(Olivier)**
+- [x] Ventes par employé **(Olivier)**
+- [x] Ventes par catégorie **(Olivier)**
+- [x] Filtre par période (date début / date fin) **(Olivier)**
+- [x] Liste détaillée des commandes avec filtres **(Olivier)**
 
 ## 6. Front-end : Employé
 - [x] Écran de prise de commande (catalogue + panier de la commande) **(Fana)**
@@ -46,11 +46,11 @@
 - [ ] Liste des commandes en cours **(Fana)**
 
 ## 7. Front-end : Manager
-- [ ] Tableau de bord avec indicateurs clés (CA, nb commandes, panier moyen) **(Olivier)**
+- [x] Tableau de bord avec indicateurs clés (CA, nb commandes, panier moyen) **(Olivier)**
 - [ ] Graphique d'évolution des ventes **(Olivier)**
-- [ ] Classement des plats / employés **(Olivier)**
-- [ ] Sélecteur de période **(Olivier)**
-- [ ] Tableau des commandes avec détail **(Olivier)**
+- [x] Classement des plats / employés **(Olivier)**
+- [x] Sélecteur de période **(Olivier)**
+- [x] Tableau des commandes avec détail **(Olivier)**
 
 ## 8. Gestion du catalogue (minimum)
 - [ ] CRUD des plats et catégories (accès manager) **(Olivier)**
