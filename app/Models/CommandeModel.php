@@ -63,16 +63,8 @@ class CommandeModel
                 ]);
             }
 
-            // Récupère le numéro final (mis à jour par le trigger,
-            // visible dans la même transaction).
-            $stmt = $db->prepare(
-                'SELECT numeroCommande FROM commandes WHERE id = :id'
-            );
-            $stmt->execute([':id' => $idCommande]);
-            $numero = (string) $stmt->fetchColumn();
-
             $db->commit();
-            return ['id' => $idCommande, 'numeroCommande' => $numero];
+            return ['id' => $idCommande];
         } catch (\Throwable $e) {
             $db->rollBack();
             throw $e;
