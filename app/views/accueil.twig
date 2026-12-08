@@ -1,21 +1,7 @@
 {% extends 'base.twig' %}
 
 {% block body %}
-     <div class="entete">
-        {% if connecte %}
-            <a href="/caisse" class="panier-lien">🧾 Caisse</a>
-        {% endif %}
-        <a href="/commande" class="panier-lien">
-            🛒 Commande
-        </a>
-    </div>
-
-    {% if succes %}<div class="alerte succes">{{ succes }}</div>{% endif %}
-    {% if erreur %}<div class="alerte erreur">{{ erreur }}</div>{% endif %}
-
     <div class="carte">
-
-        {# ── Formulaire d'ajout (managers uniquement) ── #}
         {% if peutAjouter %}
         <section class="categorie formulaire">
             <h2>Ajouter un plat</h2>
@@ -34,16 +20,17 @@
                         {% endfor %}
                     </select>
                 </label>
+
                 <label>
-                    Prix`
+                    Prix
                     <input type="number" name="prix" required min="1" step="1" placeholder="Ex : 6000">
                 </label>
+
                 <button type="submit">Ajouter</button>
             </form>
         </section>
         {% endif %}
 
-        {# ── Carte groupée par catégorie ── #}
         {% for categorie in platsParCategorie %}
         <section class="categorie">
             <h2>{{ categorie.categorie_libelle }}</h2>
@@ -58,11 +45,6 @@
                         <span class="badge">désactivé</span>
                         {% endif %}
                     </span>
-
-                                <span class="qte" data-plat-id="{{ plat.id }}">
-                                    {%- set quantite = quantites[plat.id] ?? 0 -%}
-                                    {%- if quantite > 0 %}×{{ quantite }}{% endif -%}
-                                </span>
 
                     {% if not plat.desactiver %}
                     <button class="btn-plus" data-plat-id="{{ plat.id }}"
@@ -80,7 +62,7 @@
         {% endfor %}
     </div>
 
-<script>
+    <script>
         (function () {
             const countEl = document.getElementById('panier-count');
             const totalEl = document.getElementById('panier-total');
@@ -110,13 +92,6 @@
 
                         if (countEl) countEl.textContent = data.panier.total_quantite;
                         if (totalEl) totalEl.textContent = data.panier.total_prix_fmt;
-
-                        if (data.ligne) {
-                            const qteEl = document.querySelector(
-                                '.qte[data-plat-id="' + id + '"]'
-                            );
-                            if (qteEl) qteEl.textContent = '×' + data.ligne.quantite;
-                        }
 
                         btn.classList.add('added');
                         setTimeout(() => btn.classList.remove('added'), 500);
