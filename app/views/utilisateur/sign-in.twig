@@ -1,27 +1,27 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Connexion</title>
-</head>
-<body>
-    <main>
-        <h1>Connexion</h1>
+{% extends 'base.twig' %}
 
-        {% if succes %}
-            <p role="status">{{ succes }}</p>
-        {% endif %}
-        {% if erreur %}
-            <p role="alert">{{ erreur }}</p>
-        {% endif %}
+{% block title %}Connexion{% endblock %}
 
-        <form action="/connexion" method="post">
-            <input type="email" name="email" placeholder="Entrez votre email" required>
-            <input type="password" name="mdp" placeholder="Mot de passe" required>
-            <input type="submit" value="Se connecter">
-        </form>
+{% block body %}
+    <div class="pile colonne-etroite">
+        {% if succes %}<div class="alerte succes" role="status">{{ succes }}</div>{% endif %}
+        {% if erreur %}<div class="alerte erreur" role="alert">{{ erreur }}</div>{% endif %}
 
-    </main>
-</body>
-</html>
+        <section class="carte">
+            <h1 class="carte-entete">Connexion</h1>
+            <form action="/connexion" method="post" class="formulaire carte-corps">
+                <label>
+                    Email
+                    <input type="email" name="email" placeholder="Entrez votre email" required>
+                </label>
+
+                <label>
+                    Mot de passe
+                    <input type="password" name="mdp" placeholder="Mot de passe" required>
+                </label>
+
+                <button type="submit" class="btn btn-primaire">Se connecter</button>
+            </form>
+        </section>
+    </div>
+{% endblock %}

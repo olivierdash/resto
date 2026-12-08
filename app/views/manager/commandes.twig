@@ -1,59 +1,72 @@
 {% extends 'base.twig' %}
 
-{% block content %}
-<h1>Liste détaillée des commandes</h1>
+{% block body %}
+    <h1>Liste détaillée des commandes</h1>
 
-{# Formulaire de filtre #}
-<form method="GET" action="/manager/commandes">
-    <input type="date" name="date_debut" value="{{ date_debut }}">
-    <input type="date" name="date_fin" value="{{ date_fin }}">
-    <select name="statut">
-        <option value="">Tous les statuts</option>
-        <option value="cree" {{ statut=='cree' ? 'selected' }}>Créée</option>
-        <option value="valide" {{ statut=='valide' ? 'selected' }}>Validée</option>
-        <option value="annulee" {{ statut=='annulee' ? 'selected' }}>Annulée</option>
-    </select>
-    <button type="submit">Filtrer</button>
-</form>
-{% if commandes is empty %}
-<div class="alert alert-info">Aucune commande trouvée pour cette période.</div>
-{% else %}
-<table>
-    <thead>
-        <tr>
-            <th>N° Commande</th>
-            <th>Date</th>
-            <th>Table</th>
-            <th>Employé</th>
-            <th>Montant</th>
-            <th>Statut</th>
-            <th>Plats</th>
-        </tr>
-    </thead>
-    <tbody>
-        {% for cmd in commandes %}
-        <tr>
-            <td>{{ cmd.numeroCommande }}</td>
-            <td>{{ cmd.dateCommande }}</td>
-            <td>Table {{ cmd.numeroTable }}</td>
-            <td>{{ cmd.prenom }} {{ cmd.nom }}</td>
-            <td>{{ cmd.montant ? cmd.montant|number_format(2, ',', ' ') ~ ' FCFA' : 'Non payé' }}</td>
-            <td>{{ cmd.statut }}</td>
-            <td>{{ cmd.detail }}</td>
-        </tr>
-        {% endfor %}
-    </tbody>
-</table>
+    <form method="GET" action="/manager/commandes" class="carte carte-corps formulaire-ligne">
+        <input type="date" name="date_debut" value="{{ date_debut }}">
+        <input type="date" name="date_fin" value="{{ date_fin }}">
+        <select name="statut">
+            <option value="">Tous les statuts</option>
+            <option value="cree" {{ statut=='cree' ? 'selected' }}>Créée</option>
+            <option value="valide" {{ statut=='valide' ? 'selected' }}>Validée</option>
+            <option value="annulee" {{ statut=='annulee' ? 'selected' }}>Annulée</option>
+        </select>
+        <button type="submit" class="btn btn-primaire">Filtrer</button>
+    </form>
 
-{# Pagination basique #}
-<div class="pagination">
-    {% if page > 1 %}
-    <a href="?page={{ page - 1 }}&date_debut={{ date_debut }}&date_fin={{ date_fin }}&statut={{ statut }}">&laquo;
-        Précédent</a> {% endif %}
-    <span>Page {{ page }}</span>
-    {% if commandes|length == 20 %}
-    <a href="?page={{ page + 1 }}&date_debut={{ date_debut }}&date_fin={{ date_fin }}&statut={{ statut }}">Suivant
-        &raquo;</a> {% endif %}
-</div>
-{% endif %}
+    {% if commandes is empty %}
+    <div class="carte vide">Aucune commande trouvée pour cette période.</div>
+    {% else %}
+    <div class="carte carte-large">
+        <div class="defilement">
+            <table class="tableau">
+                <thead>
+                    <tr>
+                        <th>N° Commande</th>
+                        <th>Date</th>
+                        <th>Table</th>
+                        <th>Employé</th>
+                        <th class="texte-droite">Montant</th>
+                        <th>Statut</th>
+                        <th class="col-reste">Plats</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for cmd in commandes %}
+                    <tr>
+                        <td>{{ cmd.numeroCommande }}</td>
+                        <td class="nowrap">{{ cmd.dateCommande }}</td>
+                        <td class="nowrap">Table {{ cmd.numeroTable }}</td>
+                        <td class="nowrap">{{ cmd.prenom }} {{ cmd.nom }}</td>
+                        <td class="texte-droite nowrap">
+                            {% if cmd.montant %}
+                            <span class="montant">{{ cmd.montant|number_format(2, ',', ' ') }} FCFA</span>
+                            {% else %}
+                            <span class="discret">Non payé</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="badge {{ cmd.statut == 'valide' ? 'badge-succes' : (cmd.statut == 'annulee' ? 'badge-danger' : '') }}">{{ cmd.statut }}</span>
+                        </td>
+                        <td class="tronque" title="{{ cmd.detail }}">{{ cmd.detail }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="pagination">
+        {% if page > 1 %}
+        <a href="?page={{ page - 1 }}&date_debut={{ date_debut }}&date_fin={{ date_fin }}&statut={{ statut }}"
+           class="btn btn-secondaire btn-petit">&laquo; Précédent</a>
+        {% endif %}
+        <span class="discret">Page {{ page }}</span>
+        {% if commandes|length == 20 %}
+        <a href="?page={{ page + 1 }}&date_debut={{ date_debut }}&date_fin={{ date_fin }}&statut={{ statut }}"
+           class="btn btn-secondaire btn-petit">Suivant &raquo;</a>
+        {% endif %}
+    </div>
+    {% endif %}
 {% endblock %}
