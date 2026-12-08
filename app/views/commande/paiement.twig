@@ -1,15 +1,17 @@
 {% extends 'base.twig' %}
 
 {% block body %}
-     <div class="bloc" id="app">
-        <div class="recherche">
-            <label for="recherche">Rechercher une commande</label>
-            <input id="recherche" type="text" autocomplete="off"
-                   placeholder="N° commande, id, table, nom du client…">
-            <div class="suggestions" id="suggestions"></div>
+    <div class="pile" id="app">
+        <div class="carte carte-debordante">
+            <div class="carte-corps recherche">
+                <label for="recherche">Rechercher une commande</label>
+                <input id="recherche" type="text" autocomplete="off"
+                       placeholder="N° commande, id, table, nom du client…">
+                <div class="suggestions" id="suggestions"></div>
+            </div>
         </div>
 
-        <div id="detail" style="display:none;"></div>
+        <div class="carte" id="detail" style="display:none;"></div>
     </div>
 
     <script>
@@ -27,14 +29,12 @@
             return json.data;
         }
 
-        // ── Autocomplete ────────────────────────────────
         input.addEventListener('input', () => {
             clearTimeout(timer);
             const q = input.value.trim();
             timer = setTimeout(() => rechercher(q), 250);
         });
 
-        // Champ vide → afficher toutes les commandes en attente
         input.addEventListener('focus', () => {
             if (input.value.trim() === '') {
                 rechercher('');
@@ -47,7 +47,7 @@
                 const results = await api(
                     '/api/commandes/recherche?q=' + encodeURIComponent(q)
                 );
-                if (seq !== requeteSeq) return; // réponse obsolète
+                if (seq !== requeteSeq) return;
                 afficherSuggestions(results);
             } catch (e) {
                 console.error('Recherche :', e.message);
@@ -84,7 +84,6 @@
             });
         }
 
-        // ── Détail de la commande sélectionnée ──────────
         async function chargerDetail(id) {
             detail.style.display = 'block';
             detail.innerHTML = '<div class="vide">Chargement…</div>';
@@ -104,9 +103,9 @@
             const lignesHtml = cmd.lignes.map(l => `
                 <tr>
                     <td>${l.plat}</td>
-                    <td class="qte">${l.quantite}</td>
-                    <td style="text-align:right; color:#777;">${l.prix_fmt}</td>
-                    <td class="sous-total">${l.sous_total_fmt}</td>
+                    <td class="texte-centre">${l.quantite}</td>
+                    <td class="texte-droite discret">${l.prix_fmt}</td>
+                    <td class="montant texte-droite">${l.sous_total_fmt}</td>
                 </tr>
             `).join('');
 
@@ -115,30 +114,30 @@
             ).join('');
 
             detail.innerHTML = `
-                <div class="detail-header">
-                    <span class="numero">${cmd.numeroCommande}</span>
+                <div class="carte-entete">
+                    <span>${cmd.numeroCommande}</span>
                     <span class="meta">Table ${cmd.numeroTable} · ${client} · ${cmd.dateCommande}</span>
                 </div>
-                <div class="detail-body">
-                    <table>
+                <div class="carte-corps">
+                    <table class="tableau tableau-compact tableau-clair">
                         <thead>
                             <tr>
                                 <th>Plat</th>
-                                <th class="qte" style="width:80px;">Qté</th>
-                                <th style="width:110px; text-align:right;">P.U.</th>
-                                <th style="width:130px; text-align:right;">Sous-total</th>
+                                <th class="col-s texte-centre">Qté</th>
+                                <th class="col-m texte-droite">P.U.</th>
+                                <th class="col-m texte-droite">Sous-total</th>
                             </tr>
                         </thead>
                         <tbody>${lignesHtml}</tbody>
                         <tfoot>
                             <tr>
                                 <td colspan="3">Total</td>
-                                <td class="montant">${cmd.total_fmt}</td>
+                                <td class="montant texte-droite">${cmd.total_fmt}</td>
                             </tr>
                         </tfoot>
                     </table>
                 </div>
-                <form method="post" action="/caisse/payer" class="detail-footer">
+                <form method="post" action="/caisse/payer" class="carte-pied formulaire-ligne">
                     <input type="hidden" name="idCommande" value="${cmd.id}">
                     <label>
                         Mode de paiement
@@ -147,29 +146,26 @@
                             ${modesOptions}
                         </select>
                     </label>
-                    <button type="submit" class="btn-payer">
-                        Encaisser ${cmd.total_fmt}
+                    <button type="submit" class="btn btn-succes ml-auto">
+                        Encaisser
                     </button>
                 </form>
             `;
 
             detail.querySelector('form').addEventListener('submit', (e) => {
-                const btn = e.target.querySelector('.btn-payer');
+                const btn = e.target.querySelector('button[type="submit"]');
                 btn.disabled = true;
                 btn.textContent = 'Encaissement…';
             });
         }
 
-        // ── Fermer le dropdown au clic extérieur ───────
         document.addEventListener('click', (e) => {
             if (!e.target.closest('.recherche')) {
                 suggestions.classList.remove('ouvert');
             }
         });
 
-        // ── Modes de paiement injectés par Twig ────────
         window.__MODES__ = {{ modes|json_encode|raw }};
     })();
     </script>
-
 {% endblock %}

@@ -41,19 +41,8 @@ class PlatsController extends Controller
         ]);
     }
 
-    private function requireManager(): void
-    {
-        $user = $this->currentUser();
-        if ($user === null || $user['role'] !== UtilisateurModel::ROLE_MANAGER) {
-            $this->flash('erreur', "Accès refusé. Vous devez être manager.");
-            $this->redirect('/');
-            exit;
-        }
-    }
-
     public function ajouter(): void
     {
-        $this->requireManager(); // <-- SÉCURITÉ AJOUTÉE ICI
 
         $data        = Flight::request()->data;
         $libelle     = trim((string) ($data['libelle'] ?? ''));
@@ -78,7 +67,6 @@ class PlatsController extends Controller
 
     public function catalogue(): void
     {
-        $this->requireManager();
         $flash = $this->consumeFlash();
 
         $this->render('manager/catalogue.twig', [
@@ -89,20 +77,72 @@ class PlatsController extends Controller
         ]);
     }
 
+    public function modifier(): void
+    {
+        $flash = $this->consumeFlash();
+
+        $id   = (int) (Flight::request()->query['id'] ?? 0);
+        $plat = $id > 0 ? PlatModel::find($id) : null;
+
+        $plats = PlatModel::allFlat();
+        foreach ($plats as &$p) {
+            $p['prix_fmt'] = $p['prix'] !== null
+                ? Format::formatPrice((int) $p['prix'])
+                : '—';
+        }
+        unset($p);
+
+        $this->render('plats/update.twig', [
+            'titre'      => 'Modifier un plat',
+            'plats'      => $plats,
+            'categories' => CategoryModel::all(),
+            'plat'       => $plat,
+            'erreur'     => $flash['erreur'],
+            'succes'     => $flash['succes'],
+        ]);
+    }
+
+    public function enregistrerModification(): void
+    {
+        $data = Flight::request()->data;
+        $id   = (int) ($data['id'] ?? 0);
+
+        if ($id <= 0) {
+            $this->flash('erreur', 'Plat invalide.');
+            $this->redirect('/plats/modifier');
+            return;
+        }
+
+        try {
+            PlatModel::update($id, [
+                'libelle'     => (string) ($data['libelle']     ?? ''),
+                'idCategorie' => (int)    ($data['idCategorie'] ?? 0),
+                'prix'        => (int)    ($data['prix']        ?? 0),
+                'desactiver'  => !empty($data['desactiver']),
+            ]);
+            $this->flash('succes', 'Plat modifié avec succès.');
+        } catch (\InvalidArgumentException $e) {
+            $this->flash('erreur', $e->getMessage());
+        } catch (\PDOException $e) {
+            error_log('Modification plat #' . $id . ' : ' . $e->getMessage());
+            $this->flash('erreur', 'Impossible de modifier le plat (doublon ou catégorie invalide).');
+        }
+
+        $this->redirect('/plats/modifier?id=' . $id);
+    }
+
     /**
      * Active ou désactive un plat (Tâche 8)
      */
     public function toggle(int $id): void
     {
-        $this->requireManager();
-        
         $plat = PlatModel::find($id);
         if ($plat) {
             $nouvelEtat = $plat['desactiver'] == 1 ? 0 : 1;
             PlatModel::update($id, ['desactiver' => $nouvelEtat]);
             $this->flash('succes', "Statut du plat mis à jour.");
         }
-        
+
         $this->redirect('/manager/catalogue');
     }
 }

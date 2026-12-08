@@ -6,6 +6,15 @@ use Flight;
 
 class PlatModel
 {
+    public static function allFlat(bool $onlyActive = false): array
+    {
+        $sql = 'SELECT * FROM v_plats';
+        if ($onlyActive) {
+            $sql .= ' WHERE desactiver = 0';
+        }
+        $sql .= ' ORDER BY libelle';
+        return Flight::db()->query($sql)->fetchAll();
+    }
 
     public static function all(): array
     {
@@ -107,6 +116,14 @@ class PlatModel
         if (array_key_exists('desactiver', $data)) {
             $fields[] = 'desactiver = :desactiver';
             $params[':desactiver'] = $data['desactiver'] ? 1 : 0;
+        }
+        if (array_key_exists('prix', $data)) {
+            $prix = (int) $data['prix'];
+            if ($prix <= 0) {
+                throw new \InvalidArgumentException('Le prix doit être strictement positif.');
+            }
+            $fields[] = 'prix = :prix';
+            $params[':prix'] = $prix;
         }
 
         if (empty($fields)) {

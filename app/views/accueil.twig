@@ -1,11 +1,11 @@
 {% extends 'base.twig' %}
 
 {% block body %}
-    <div class="carte">
+    <div class="pile">
         {% if peutAjouter %}
-        <section class="categorie formulaire">
-            <h2>Ajouter un plat</h2>
-            <form method="post" action="/plats" autocomplete="off">
+        <section class="carte">
+            <h2 class="carte-entete">Ajouter un plat</h2>
+            <form method="post" action="/plats" autocomplete="off" class="formulaire carte-corps">
                 <label>
                     Libellé
                     <input type="text" name="libelle" required maxlength="255" placeholder="Ex : Pizza Margherita">
@@ -26,20 +26,20 @@
                     <input type="number" name="prix" required min="1" step="1" placeholder="Ex : 6000">
                 </label>
 
-                <button type="submit">Ajouter</button>
+                <button type="submit" class="btn btn-primaire">Ajouter</button>
             </form>
         </section>
         {% endif %}
 
         {% for categorie in platsParCategorie %}
-        <section class="categorie">
-            <h2>{{ categorie.categorie_libelle }}</h2>
+        <section class="carte">
+            <h2 class="carte-entete">{{ categorie.categorie_libelle }}</h2>
 
             {% if categorie.plats is not empty %}
-            <ul>
+            <ul class="liste">
                 {% for plat in categorie.plats %}
                 <li>
-                    <span class="plat-libelle">
+                    <span class="liste-libelle">
                         {{ plat.libelle }}
                         {% if plat.desactiver %}
                         <span class="badge">désactivé</span>
@@ -47,7 +47,7 @@
                     </span>
 
                     {% if not plat.desactiver %}
-                    <button class="btn-plus" data-plat-id="{{ plat.id }}"
+                    <button class="btn-rond btn-rond-primaire btn-plus" data-plat-id="{{ plat.id }}"
                         aria-label="Ajouter {{ plat.libelle }} à la commande">+</button>
                     {% endif %}
                 </li>
@@ -58,7 +58,7 @@
             {% endif %}
         </section>
         {% else %}
-        <p class="vide" style="text-align:center;">Aucune catégorie enregistrée.</p>
+        <p class="vide">Aucune catégorie enregistrée.</p>
         {% endfor %}
     </div>
 

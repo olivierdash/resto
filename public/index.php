@@ -59,15 +59,19 @@ Flight::group('/api/panier', function () {
     Flight::route('DELETE /',          [CartApiController::class, 'clear']);
 });
 
-// ─── Routes Manager (protégées par RoleMiddleware) ──────────────
-Flight::group('/manager', function () {
-    Flight::route('GET /dashboard',         [StatistiqueController::class, 'dashboard']);
-    Flight::route('GET /commandes',         [StatistiqueController::class, 'commandes']);
-    Flight::route('GET /catalogue',         [PlatsController::class, 'catalogue']);
-    Flight::route('POST /plats/ajouter',    [PlatsController::class, 'ajouter']);
-    Flight::route('POST /plats/@id/toggle', [PlatsController::class, 'toggle']);
-    Flight::route('GET /', function () {
-        Flight::redirect('/manager/dashboard');
+Flight::group('', function () {
+    Flight::group('/plats', function () {
+        Flight::route('POST /ajouter',   [PlatsController::class, 'ajouter']);
+        Flight::route('GET /modifier',   [PlatsController::class, 'modifier']);
+        Flight::route('POST /modifier',  [PlatsController::class, 'enregistrerModification']);
+    });
+
+    Flight::group('/manager', function () {
+        Flight::route('GET /dashboard', [StatistiqueController::class, 'dashboard']);
+        Flight::route('GET /commandes', [StatistiqueController::class, 'commandes']);
+        Flight::route('GET /', function () {
+            Flight::redirect('/manager/dashboard');
+        });
     });
 }, [$mwManager]);
 
