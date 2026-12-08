@@ -62,14 +62,15 @@ class PlatModel
      * Crée un plat et retourne son id.
      * @throws \PDOException si le libellé existe déjà ou si la catégorie n'existe pas.
      */
-    public static function create(string $libelle, int $idCategorie, bool $desactiver = false): int
+    public static function create(string $libelle, int $idCategorie, int $prix, bool $desactiver = false): int
     {
-        $sql = 'INSERT INTO plats (libelle, idCategorie, desactiver)
-                VALUES (:libelle, :idCategorie, :desactiver)';
+        $sql = 'INSERT INTO plats (libelle, idCategorie, prix, desactiver)
+                VALUES (:libelle, :idCategorie, :prix, :desactiver)';
         $stmt = Flight::db()->prepare($sql);
         $stmt->execute([
             ':libelle'     => $libelle,
             ':idCategorie' => $idCategorie,
+            ':prix'          => $prix,
             ':desactiver'  => $desactiver ? 1 : 0,
         ]);
         return (int) Flight::db()->lastInsertId();

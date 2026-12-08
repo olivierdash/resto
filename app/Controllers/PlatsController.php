@@ -34,7 +34,7 @@ class PlatsController extends Controller
             'erreur'            => $flash['erreur'],
             'succes'            => $flash['succes'],
             'peutAjouter'       => $user !== null
-                && $user['role'] === UtilisateurModel::ROLE_MANAGER,
+                && $user['role'] == UtilisateurModel::ROLE_MANAGER,
             'connecte'          => $user !== null,
             'quantites'         => $quantites,
         ]);
@@ -46,15 +46,16 @@ class PlatsController extends Controller
         $data        = Flight::request()->data;
         $libelle     = trim((string) ($data['libelle'] ?? ''));
         $idCategorie = (int) ($data['idCategorie'] ?? 0);
+        $prix        = (int) ($data['prix'] ?? 0);
 
-        if ($libelle === '' || $idCategorie <= 0) {
-            $this->flash('erreur', 'Libellé et catégorie obligatoires.');
+        if ($libelle === '' || $idCategorie <= 0 || $prix <= 0) {
+            $this->flash('erreur', 'Libellé, catégorie et prix obligatoires.');
             $this->redirect('/');
             return;
         }
 
         try {
-            PlatModel::create($libelle, $idCategorie);
+            PlatModel::create($libelle, $idCategorie, $prix);
             $this->flash('succes', "Plat « {$libelle} » ajouté.");
         } catch (\PDOException $e) {
             $this->flash('erreur', "Impossible d'ajouter « {$libelle} » (doublon ou catégorie invalide).");
