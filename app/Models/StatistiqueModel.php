@@ -119,4 +119,28 @@ class StatistiqueModel
         $stmt->execute($filtre['params']);
         return $stmt->fetchAll();
     }
+
+        public static function getCaParPeriode(string $granularite, string $dateDebut = '', string $dateFin = ''): array
+    {
+        $formats = [
+            'jour'    => '%Y-%m-%d',
+            'semaine' => '%Y-S%W',
+            'mois'    => '%Y-%m',
+        ];
+        $format = $formats[$granularite] ?? $formats['jour'];
+
+        $db = \Flight::db();
+        $filtre = self::getWhereClause($dateDebut, $dateFin);
+        $sql = "SELECT strftime('{$format}', c.dateCommande) AS periode,
+                       SUM(p.montant) AS total,
+                       COUNT(DISTINCT c.id) AS nb_commandes
+                FROM paiements p
+                JOIN commandes c ON p.idCommande = c.id
+                {$filtre['where']}
+                GROUP BY periode
+                ORDER BY periode";
+        $stmt = $db->prepare($sql);
+        $stmt->execute($filtre['params']);
+        return $stmt->fetchAll();
+    }
 }
