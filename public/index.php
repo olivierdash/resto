@@ -1,9 +1,5 @@
 <?php
-
 require __DIR__ . '/../vendor/autoload.php';
-ini_set('display_errors', '1');
-error_reporting(E_ALL);
-Flight::set('flight.handle_errors', false); // temporaire : montre les vraies erreurs
 
 use flight\Session;
 use App\Controllers\Api\CartApiController;
@@ -12,8 +8,8 @@ use App\Controllers\CommandeController;
 use App\Controllers\PaiementController;
 use App\Controllers\PlatsController;
 use App\Controllers\StatistiqueController;
-use App\Models\UtilisateurModel;
 use App\Controllers\UtilisateurController;
+use App\Models\UtilisateurModel;
 use App\Middleware\RoleMiddleware;
 
 Flight::register('twig', \Twig\Environment::class, [
@@ -31,49 +27,79 @@ Flight::register('db', \PDO::class, [
 
 Flight::register('session', Session::class);
 
+$mwManager = new RoleMiddleware(UtilisateurModel::ROLE_MANAGER);
+$mwStaff   = new RoleMiddleware(
+    UtilisateurModel::ROLE_EMPLOYE,
+    UtilisateurModel::ROLE_MANAGER
+);
 
-Flight::route('GET /',                    [PlatsController::class, 'index']);
-Flight::route('POST /plats',              [PlatsController::class, 'ajouter']);
-Flight::route('GET /commande',            [CommandeController::class, 'index']);
-Flight::route('POST /commande/vider',     [CommandeController::class, 'vider']);
-Flight::route('POST /commande/enregistrer',[CommandeController::class, 'enregistrer']);
-Flight::route('GET /caisse',              [PaiementController::class, 'index']);
-Flight::route('POST /caisse/payer',       [PaiementController::class, 'payer']);
-Flight::route('GET /inscription',         [UtilisateurController::class, 'inscription']);
-Flight::route('POST /inscription',        [UtilisateurController::class, 'creer']);
-Flight::route('GET /connexion',           [UtilisateurController::class, 'formulaire']);
-Flight::route('POST /connexion',          [UtilisateurController::class, 'connecter']);
+Flight::route('GET /', [PlatsController::class, 'index']);
 
-Flight::route('GET /api/panier',              [CartApiController::class, 'show']);
-Flight::route('PATCH /api/panier/lignes/@id', [CartApiController::class, 'update']);
-Flight::route('DELETE /api/panier',           [CartApiController::class, 'clear']);
+Flight::group('/commande', function () {
+    Flight::route('GET /',       [CommandeController::class, 'index']);
+    Flight::route('POST /vider', [CommandeController::class, 'vider']);
+});
 
-Flight::route('GET /api/commandes/recherche', [CommandeSearchApiController::class, 'rechercher']);
-Flight::route('GET /api/commandes/@id',       [CommandeSearchApiController::class, 'detail']);
+Flight::group('/inscription', function () {
+    Flight::route('GET /',  [UtilisateurController::class, 'inscription']);
+    Flight::route('POST /', [UtilisateurController::class, 'creer']);
+});
 
-// Espace employé : prise de commande (catalogue + panier)
-Flight::route('GET /employe', [PlatsController::class, 'index']);
+Flight::group('/connexion', function () {
+    Flight::route('GET /',  [UtilisateurController::class, 'formulaire']);
+    Flight::route('POST /', [UtilisateurController::class, 'connecter']);
+});
 
 Flight::route('POST /deconnexion', [UtilisateurController::class, 'deconnecter']);
-// Routes protégées pour le Manager (Besoin 2)
-Flight::route('GET /manager/dashboard', function () {
-    // Remplacer par la logique exacte de votre middleware si différente
-    RoleMiddleware::check(UtilisateurModel::ROLE_MANAGER);
-    $controller = new StatistiqueController();
-    $controller->dashboard();
+
+Flight::group('/api/panier', function () {
+    Flight::route('GET /',             [CartApiController::class, 'show']);
+    Flight::route('PATCH /lignes/@id', [CartApiController::class, 'update']);
+    Flight::route('DELETE /',          [CartApiController::class, 'clear']);
 });
 
-Flight::route('GET /manager/commandes', function () {
-    RoleMiddleware::check(UtilisateurModel::ROLE_MANAGER);
-    $controller = new StatistiqueController();
-    $controller->commandes();
-});
+Flight::group('', function () {
+    Flight::route('POST /plats', [PlatsController::class, 'ajouter']);
 
-// Espace manager : le tableau de bord est la page d'accueil
-Flight::route('GET /manager', function () {
-    RoleMiddleware::check(UtilisateurModel::ROLE_MANAGER);
-    Flight::redirect('/manager/dashboard');
-});
+    Flight::group('/manager', function () {
+        Flight::route('GET /dashboard', [StatistiqueController::class, 'dashboard']);
+        Flight::route('GET /commandes', [StatistiqueController::class, 'commandes']);
+        Flight::route('GET /', function () {
+            Flight::redirect('/manager/dashboard');
+        });
+    });
+}, [$mwManager]);
 
+Flight::group('', function () {
+    Flight::route('GET /employe',               [PlatsController::class, 'index']);
+    Flight::route('POST /commande/enregistrer', [CommandeController::class, 'enregistrer']);
+
+    Flight::group('/caisse', function () {
+        Flight::route('GET /',       [PaiementController::class, 'index']);
+        Flight::route('POST /payer', [PaiementController::class, 'payer']);
+    });
+
+    Flight::group('/api/commandes', function () {
+        Flight::route('GET /recherche', [CommandeSearchApiController::class, 'rechercher']);
+        Flight::route('GET /@id',       [CommandeSearchApiController::class, 'detail']);
+    });
+}, [$mwStaff]);
+
+// ─── 404 : toute URL qui ne correspond à aucune route ───────────
+Flight::map('notFound', function () {
+    // Les appels API restent du JSON, jamais du HTML.
+    if (str_starts_with(Flight::request()->url, '/api/')) {
+        \App\Utils\ApiResponse::notFound('Ressource introuvable.');
+        return;
+    }
+
+    Flight::response()->status(404);
+    echo Flight::twig()->render('error.twig', [
+        'titre'   => 'Page introuvable',
+        'code'    => 404,
+        'message' => "La page demandée n'existe pas ou a été déplacée.",
+        'chemin'  => Flight::request()->url,
+    ]);
+});
 
 Flight::start();

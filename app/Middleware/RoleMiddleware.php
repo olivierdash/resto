@@ -1,44 +1,43 @@
 <?php
-
 namespace App\Middleware;
 
-use flight\Engine;
 use Flight;
 
 class RoleMiddleware
 {
-    protected Engine $app;
+    private array $requiredRoles = [];
 
-    public function __construct(Engine $app)
+    public function __construct(int ...$requiredRoles)
     {
-        $this->app = $app;
+        $this->requiredRoles = $requiredRoles;
     }
 
-    /**
-     * @param array $params Les paramètres de la route (si présents).
-     * @param string|array $requiredRoles Le ou les rôles autorisés pour cette route.
-     */
-    public function before(array $params, array $requiredRoles)
+    public function before(array $params = []): void
     {
-        $session = $this->app->session();
-        $userRole = $session->get('role');
+        $session = Flight::session();
+        $userId  = $session->get('id');
+        $role    = (int) $session->get('role', 0);
 
-        $allowedRoles = is_array($requiredRoles) ? $requiredRoles : [$requiredRoles];
-
-        if (!in_array($userRole, $allowedRoles, true)) {
-            $this->app->halt(403, 'Accès refusé. Rôle insuffisant.');
-
-            // $this->app->redirect('/login');
-            // exit;
+        if ($userId === null) {
+            if ($this->estApi()) {
+                \App\Utils\ApiResponse::unauthorized();
+                exit;
+            }
+            Flight::redirect('/connexion');
+            exit;
         }
-    }
 
-    public static function check(int $roleRequis): void
-    {
-        $roleUtilisateur = Flight::session()->get('role');
-
-        if ($roleUtilisateur !== $roleRequis) {
+        if (!in_array($role, $this->requiredRoles, true)) {
+            if ($this->estApi()) {
+                \App\Utils\ApiResponse::forbidden();
+                exit;
+            }
             Flight::halt(403, 'Accès refusé. Rôle insuffisant.');
         }
+    }
+
+    private function estApi(): bool
+    {
+        return str_starts_with(Flight::request()->url, '/api/');
     }
 }

@@ -13,8 +13,6 @@ class PaiementController extends Controller
     /** GET /caisse — écran d'encaissement */
     public function index(): void
     {
-        $this->requireRole([UtilisateurModel::ROLE_MANAGER, UtilisateurModel::ROLE_EMPLOYE]);
-
         $flash = $this->consumeFlash();
 
         $this->render('commande/paiement.twig', [
@@ -28,8 +26,6 @@ class PaiementController extends Controller
     /** POST /caisse/payer — enregistre le paiement d'une commande */
     public function payer(): void
     {
-        $this->requireRole([UtilisateurModel::ROLE_MANAGER, UtilisateurModel::ROLE_EMPLOYE]);
-
         $data       = Flight::request()->data;
         $idCommande = (int) ($data['idCommande'] ?? 0);
         $idMode     = (int) ($data['idModePaiement'] ?? 0);
