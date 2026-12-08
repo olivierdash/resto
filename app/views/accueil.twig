@@ -44,7 +44,10 @@
             text-decoration: none;
             transition: background 0.15s;
         }
-        .panier-lien:hover { background: #fdf7f3; }
+
+        .panier-lien:hover {
+            background: #fdf7f3;
+        }
 
         .panier-count {
             display: inline-block;
@@ -67,8 +70,18 @@
             border-radius: 8px;
             font-weight: 500;
         }
-        .alerte.succes { background: #e4f6e7; color: #1e7d34; border: 1px solid #b8e5c1; }
-        .alerte.erreur { background: #fdeaea; color: #a12626; border: 1px solid #f4c1c1; }
+
+        .alerte.succes {
+            background: #e4f6e7;
+            color: #1e7d34;
+            border: 1px solid #b8e5c1;
+        }
+
+        .alerte.erreur {
+            background: #fdeaea;
+            color: #a12626;
+            border: 1px solid #f4c1c1;
+        }
 
         /* ── Conteneur principal ─────────────────────── */
         .carte {
@@ -110,10 +123,17 @@
             border-bottom: 1px solid #f0eee9;
         }
 
-        .categorie li:last-child { border-bottom: none; }
-        .categorie li:hover { background: #fdf7f3; }
+        .categorie li:last-child {
+            border-bottom: none;
+        }
 
-        .plat-libelle { flex: 1; }
+        .categorie li:hover {
+            background: #fdf7f3;
+        }
+
+        .plat-libelle {
+            flex: 1;
+        }
 
         .qte {
             font-size: 0.85rem;
@@ -153,9 +173,18 @@
             cursor: pointer;
             transition: transform 0.15s, background 0.15s;
         }
-        .btn-plus:hover  { background: #923c14; }
-        .btn-plus:active { transform: scale(0.9); }
-        .btn-plus.added  { background: #1e7d34; }
+
+        .btn-plus:hover {
+            background: #923c14;
+        }
+
+        .btn-plus:active {
+            transform: scale(0.9);
+        }
+
+        .btn-plus.added {
+            background: #1e7d34;
+        }
 
         /* ── Formulaire manager ─────────────────────── */
         .formulaire form {
@@ -201,7 +230,10 @@
             cursor: pointer;
             transition: background 0.15s;
         }
-        .formulaire button:hover { background: #923c14; }
+
+        .formulaire button:hover {
+            background: #923c14;
+        }
     </style>
 </head>
 
@@ -220,28 +252,30 @@
 
         {# ── Formulaire d'ajout (managers uniquement) ── #}
         {% if peutAjouter %}
-            <section class="categorie formulaire">
-                <h2>Ajouter un plat</h2>
-                <form method="post" action="/plats" autocomplete="off">
-                    <label>
-                        Libellé
-                        <input type="text" name="libelle" required maxlength="255"
-                               placeholder="Ex : Pizza Margherita">
-                    </label>
+        <section class="categorie formulaire">
+            <h2>Ajouter un plat</h2>
+            <form method="post" action="/plats" autocomplete="off">
+                <label>
+                    Libellé
+                    <input type="text" name="libelle" required maxlength="255" placeholder="Ex : Pizza Margherita">
+                </label>
 
-                    <label>
-                        Catégorie
-                        <select name="idCategorie" required>
-                            <option value="">— Choisir une catégorie —</option>
-                            {% for categorie in categories %}
-                                <option value="{{ categorie.id }}">{{ categorie.libelle }}</option>
-                            {% endfor %}
-                        </select>
-                    </label>
-
-                    <button type="submit">Ajouter</button>
-                </form>
-            </section>
+                <label>
+                    Catégorie
+                    <select name="idCategorie" required>
+                        <option value="">— Choisir une catégorie —</option>
+                        {% for categorie in categories %}
+                        <option value="{{ categorie.id }}">{{ categorie.libelle }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+                <label>
+                    Prix (FCFA)
+                    <input type="number" name="prix" required min="1" step="1" placeholder="Ex : 6000">
+                </label>
+                <button type="submit">Ajouter</button>
+            </form>
+        </section>
         {% endif %}
 
         {# ── Carte groupée par catégorie ── #}
@@ -249,30 +283,29 @@
         <section class="categorie">
             <h2>{{ categorie.categorie_libelle }}</h2>
 
-                {% if categorie.plats is not empty %}
-                    <ul>
-                        {% for plat in categorie.plats %}
-                            <li>
-                                <span class="plat-libelle">
-                                    {{ plat.libelle }}
-                                    {% if plat.desactiver %}
-                                        <span class="badge">désactivé</span>
-                                    {% endif %}
-                                </span>
+            {% if categorie.plats is not empty %}
+            <ul>
+                {% for plat in categorie.plats %}
+                <li>
+                    <span class="plat-libelle">
+                        {{ plat.libelle }}
+                        {% if plat.desactiver %}
+                        <span class="badge">désactivé</span>
+                        {% endif %}
+                    </span>
 
 
-                                {% if not plat.desactiver %}
-                                    <button class="btn-plus"
-                                            data-plat-id="{{ plat.id }}"
-                                            aria-label="Ajouter {{ plat.libelle }} à la commande">+</button>
-                                {% endif %}
-                            </li>
-                        {% endfor %}
-                    </ul>
-                {% else %}
-                    <p class="vide">Aucun plat dans cette catégorie.</p>
-                {% endif %}
-            </section>
+                    {% if not plat.desactiver %}
+                    <button class="btn-plus" data-plat-id="{{ plat.id }}"
+                        aria-label="Ajouter {{ plat.libelle }} à la commande">+</button>
+                    {% endif %}
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p class="vide">Aucun plat dans cette catégorie.</p>
+            {% endif %}
+        </section>
         {% else %}
         <p class="vide" style="text-align:center;">Aucune catégorie enregistrée.</p>
         {% endfor %}
@@ -282,53 +315,53 @@
         </form>
     </div>
 
-  <script>
-(function () {
-    const countEl = document.getElementById('panier-count');
+    <script>
+        (function () {
+            const countEl = document.getElementById('panier-count');
 
-    async function patchLine(id, delta) {
-        const res = await fetch('/api/panier/lignes/' + encodeURIComponent(id), {
-            method:  'PATCH',
-            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-            body:    'delta=' + delta,
-        });
-        const json = await res.json();
-        if (!res.ok) {
-            const err = new Error(json.error?.message || 'Erreur inconnue');
-            err.code  = json.error?.code;
-            throw err;
-        }
-        return json.data;
-    }
-
-    document.querySelectorAll('.btn-plus').forEach(btn => {
-        btn.addEventListener('click', async () => {
-            const id = btn.dataset.platId;
-            btn.disabled = true;
-
-            try {
-                const data = await patchLine(id, 1);
-
-                if (countEl) countEl.textContent = data.panier.total_quantite;
-
-                if (data.ligne) {
-                    const qteEl = document.querySelector(
-                        '.qte[data-plat-id="' + id + '"]'
-                    );
-                    if (qteEl) qteEl.textContent = '×' + data.ligne.quantite;
+            async function patchLine(id, delta) {
+                const res = await fetch('/api/panier/lignes/' + encodeURIComponent(id), {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: 'delta=' + delta,
+                });
+                const json = await res.json();
+                if (!res.ok) {
+                    const err = new Error(json.error?.message || 'Erreur inconnue');
+                    err.code = json.error?.code;
+                    throw err;
                 }
-
-                btn.classList.add('added');
-                setTimeout(() => btn.classList.remove('added'), 500);
-            } catch (e) {
-                console.error('Erreur ajout panier [' + (e.code || '?') + '] :', e.message);
-            } finally {
-                btn.disabled = false;
+                return json.data;
             }
-        });
-    });
-})();
-</script>
+
+            document.querySelectorAll('.btn-plus').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    const id = btn.dataset.platId;
+                    btn.disabled = true;
+
+                    try {
+                        const data = await patchLine(id, 1);
+
+                        if (countEl) countEl.textContent = data.panier.total_quantite;
+
+                        if (data.ligne) {
+                            const qteEl = document.querySelector(
+                                '.qte[data-plat-id="' + id + '"]'
+                            );
+                            if (qteEl) qteEl.textContent = '×' + data.ligne.quantite;
+                        }
+
+                        btn.classList.add('added');
+                        setTimeout(() => btn.classList.remove('added'), 500);
+                    } catch (e) {
+                        console.error('Erreur ajout panier [' + (e.code || '?') + '] :', e.message);
+                    } finally {
+                        btn.disabled = false;
+                    }
+                });
+            });
+        })();
+    </script>
 
 </body>
 
