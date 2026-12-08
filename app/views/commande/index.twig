@@ -10,6 +10,13 @@
         }
         h1 { text-align: center; font-size: 2rem; margin-bottom: 2rem; color: #b04a1a; }
 
+        .alerte {
+            max-width: 700px; margin: 0 auto 1.5rem;
+            padding: 0.85rem 1.25rem; border-radius: 8px; font-weight: 500;
+        }
+        .alerte.succes { background: #e4f6e7; color: #1e7d34; border: 1px solid #b8e5c1; }
+        .alerte.erreur { background: #fdeaea; color: #a12626; border: 1px solid #f4c1c1; }
+
         .bloc {
             max-width: 700px;
             margin: 0 auto 1.5rem;
@@ -89,6 +96,9 @@
 </head>
 <body>
 
+    {% if succes %}<div class="alerte succes">{{ succes }}</div>{% endif %}
+    {% if erreur %}<div class="alerte erreur">{{ erreur }}</div>{% endif %}
+
     {# ── État vide (affiché si la commande est vide au chargement) ── #}
     <div class="bloc vide" id="commande-vide"
          style="{{ lignes is empty ? '' : 'display:none;' }}">
@@ -109,8 +119,8 @@
     </thead>
     <tbody>
         {% for ligne in lignes %}
-            <tr data-plat-id="{{ ligne.plat.id }}">
-                <td>{{ ligne.plat.libelle }}</td>
+            <tr data-plat-id="{{ ligne.idPlat }}">
+                <td>{{ ligne.libelle }}</td>
 
                 <td style="text-align:right; color:#777;">
                     {{ ligne.prix_fmt }}
@@ -118,16 +128,16 @@
 
                 <td class="qte-cell">
                     <button type="button" class="btn-qte btn-moins"
-                            data-plat-id="{{ ligne.plat.id }}"
+                            data-plat-id="{{ ligne.idPlat }}"
                             aria-label="Retirer une unité">−</button>
                     <span class="qte-valeur">{{ ligne.quantite }}</span>
                     <button type="button" class="btn-qte btn-plus"
-                            data-plat-id="{{ ligne.plat.id }}"
+                            data-plat-id="{{ ligne.idPlat }}"
                             aria-label="Ajouter une unité">+</button>
                 </td>
 
                 <td style="text-align:right; font-weight:600; color:#b04a1a;"
-                    class="sous-total" data-plat-id="{{ ligne.plat.id }}">
+                    class="sous-total" data-plat-id="{{ ligne.idPlat }}">
                     {{ ligne.sous_total_fmt }}
                 </td>
             </tr>
@@ -136,13 +146,14 @@
 </table>
 
 <div class="total-ligne">
-    <span>Total</span>
+    <span>Total · <span id="commande-total">{{ total }}</span> article{{ total > 1 ? 's' : '' }}</span>
     <span class="montant" id="commande-total-prix">{{ total_prix_fmt }}</span>
 </div>
     </div>
 
     {# ── Actions (masquées si commande vide) ── #}
-    <div class="actions" id="commande-actions">
+    <div class="actions" id="commande-actions"
+         style="{{ lignes is empty ? 'display:none;' : '' }}">
     <a href="/" class="btn btn-secondaire">Continuer les achats</a>
 
     <form method="post" action="/commande/enregistrer"

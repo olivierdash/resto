@@ -1,17 +1,22 @@
 <?php
+
 namespace App\Services;
 
 use App\Models\PlatModel;
+use App\Utils\Format;
 use Flight;
 
 class CartService
 {
-    private const SESSION_KEY = 'commande';
+    private const DEFAULT_KEY = 'commande';
 
-    /** Lecture brute : [idPlat => quantite] */
+    public function __construct(
+        private string $sessionKey = self::DEFAULT_KEY
+    ) {}
+
     public function raw(): array
     {
-        $raw = Flight::session()->get(self::SESSION_KEY, []);
+        $raw = Flight::session()->get($this->sessionKey, []);
         $out = [];
         foreach ($raw as $id => $qte) {
             $out[(int) $id] = (int) $qte;
@@ -19,81 +24,115 @@ class CartService
         return $out;
     }
 
-    /** Ajoute une unité. @throws \InvalidArgumentException si plat invalide */
-    public function add(int $idPlat, int $quantite = 1): array
+
+    public function patch(int $idPlat, int $delta): void
     {
-        $plat = PlatModel::findWithPrix($idPlat);
-        if ($plat === null) {
-            throw new \InvalidArgumentException("Plat #{$idPlat} introuvable.");
+        if ($delta === 0) {
+            throw new \InvalidArgumentException('delta ne peut pas être 0.');
         }
-        if ((int) $plat['desactiver'] === 1) {
-            throw new \InvalidArgumentException("Plat « {$plat['libelle']} » désactivé.");
+        if ($idPlat <= 0) {
+            throw new \InvalidArgumentException('Identifiant de plat invalide.');
         }
 
         $cart = $this->raw();
-        $cart[$idPlat] = ($cart[$idPlat] ?? 0) + $quantite;
-        $this->save($cart);
 
-        return $cart;
-    }
-
-    /** Retire une unité. Ne lève pas d'exception si absent. */
-    public function remove(int $idPlat, int $quantite = 1): array
-    {
-        $cart = $this->raw();
-        if (isset($cart[$idPlat])) {
-            $cart[$idPlat] -= $quantite;
+        if ($delta > 0) {
+            $plat = PlatModel::find($idPlat);
+            if ($plat === null) {
+                throw new \InvalidArgumentException("Plat #{$idPlat} introuvable.");
+            }
+            if ((int) $plat['desactiver'] === 1) {
+                throw new \InvalidArgumentException("Plat « {$plat['libelle']} » désactivé.");
+            }
+            $cart[$idPlat] = ($cart[$idPlat] ?? 0) + $delta;
+        } else {
+            if (!isset($cart[$idPlat])) {
+                throw new \InvalidArgumentException("Plat #{$idPlat} absent du panier.");
+            }
+            $cart[$idPlat] += $delta;
             if ($cart[$idPlat] <= 0) {
                 unset($cart[$idPlat]);
             }
-            $this->save($cart);
         }
-        return $cart;
-    }
 
-    public function clear(): void
-    {
-        Flight::session()->set(self::SESSION_KEY, []);
+        $this->save($cart);
     }
 
     /**
-     * Vue enrichie du panier : lignes + totaux.
-     * Chaque ligne : plat, quantite, prix_unitaire, sous_total.
+     * Panier complet enrichi (utilisé par show() et les pages HTML).
+     * Structure aplatie : plus de clé 'plat' imbriquée.
      */
     public function snapshot(): array
     {
+        $cart = $this->raw();
+        if (empty($cart)) {
+            return ['lignes' => [], 'total_quantite' => 0, 'total_prix' => 0];
+        }
+
+        $plats   = $this->chargerPlats(array_keys($cart));
         $lignes  = [];
         $totalPx = 0;
-        $arr = $this->raw();
-        $s = 0;
 
-        foreach ($arr as $idPlat => $quantite) {
-            $plat = PlatModel::findWithPrix($idPlat);
-            if ($plat === null) {
-                continue;
-            }
+        foreach ($cart as $idPlat => $quantite) {
+            $plat = $plats[$idPlat] ?? null;
+            if ($plat === null) continue;
+
             $prix      = $plat['prix'] !== null ? (int) $plat['prix'] : null;
             $sousTotal = $prix !== null ? $prix * $quantite : 0;
             $totalPx  += $sousTotal;
 
             $lignes[] = [
-                'plat'         => $plat,
-                'quantite'     => $quantite,
-                'prix'         => $prix,
-                'sous_total'   => $sousTotal,
+                'idPlat'     => $idPlat,
+                'libelle'    => $plat['libelle'],
+                'quantite'   => $quantite,
+                'prix'       => $prix,
+                'sous_total' => $sousTotal,
             ];
-            $s+= $quantite;
         }
 
         return [
-            'lignes'          => $lignes,
-            'total_quantite'  => $s,
-            'total_prix'      => $totalPx,
+            'lignes'         => $lignes,
+            'total_quantite' => array_sum($cart),
+            'total_prix'     => $totalPx,
         ];
     }
 
+    public function clear(): void
+    {
+        Flight::session()->set($this->sessionKey, []);
+    }
+
+    public function isEmpty(): bool
+    {
+        return empty($this->raw());
+    }
+
+    // ─── Helpers privés ─────────────────────────────────
+
     private function save(array $cart): void
     {
-        Flight::session()->set(self::SESSION_KEY, $cart);
+        Flight::session()->set($this->sessionKey, $cart);
+    }
+
+    /**
+     * Charge les plats d'un panier en une seule requête (via v_plats).
+     * @param int[] $ids
+     * @return array<int, array>
+     */
+    private function chargerPlats(array $ids): array
+    {
+        if (empty($ids)) return [];
+
+        $placeholders = implode(',', array_fill(0, count($ids), '?'));
+        $stmt = Flight::db()->prepare(
+            "SELECT * FROM v_plats WHERE id IN ($placeholders)"
+        );
+        $stmt->execute($ids);
+
+        $plats = [];
+        foreach ($stmt->fetchAll() as $p) {
+            $plats[(int) $p['id']] = $p;
+        }
+        return $plats;
     }
 }

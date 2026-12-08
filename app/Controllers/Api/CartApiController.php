@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Controllers\Api;
 
 use App\Controllers\Interface\ApiController;
@@ -16,7 +17,7 @@ class CartApiController extends ApiController
         ApiResponse::ok($this->serialize($snapshot));
     }
 
-   public function update(string $id): void
+    public function update(string $id): void
     {
         $this->handleApi(function () use ($id) {
             $idPlat = (int) $id;
@@ -34,11 +35,7 @@ class CartApiController extends ApiController
             }
 
             $cart = new CartService();
-            if ($delta > 0) {
-                $cart->add($idPlat, $delta);
-            } else {
-                $cart->remove($idPlat, -$delta);
-            }
+            $cart->patch($idPlat, $delta);
 
             $snapshot = $cart->snapshot();
             $ligne    = $this->findLigne($snapshot, $idPlat);
@@ -62,7 +59,7 @@ class CartApiController extends ApiController
     private function findLigne(array $snapshot, int $idPlat): ?array
     {
         foreach ($snapshot['lignes'] as $ligne) {
-            if ((int) $ligne['plat']['id'] === $idPlat) {
+            if ((int) $ligne['idPlat'] === $idPlat) {
                 return $ligne;
             }
         }
@@ -82,8 +79,8 @@ class CartApiController extends ApiController
     private function serializeLigne(array $ligne): array
     {
         return [
-            'idPlat'      => (int) $ligne['plat']['id'],
-            'libelle'     => $ligne['plat']['libelle'],
+            'idPlat'      => (int) $ligne['idPlat'],
+            'libelle'     => $ligne['libelle'],
             'quantite'    => $ligne['quantite'],
             'prix'        => $ligne['prix'],
             'prix_fmt'    => $ligne['prix'] !== null

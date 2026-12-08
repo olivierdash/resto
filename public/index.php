@@ -6,10 +6,11 @@ Flight::set('flight.handle_errors', false); // temporaire : montre les vraies er
 
 use flight\Session;
 use App\Controllers\Api\CartApiController;
+use App\Controllers\Api\CommandeSearchApiController;
 use App\Controllers\CommandeController;
+use App\Controllers\PaiementController;
 use App\Controllers\PlatsController;
 use App\Controllers\UtilisateurController;
-use App\Middleware\RoleMiddleware;
 
 Flight::register('twig', \Twig\Environment::class, [
     new \Twig\Loader\FilesystemLoader(__DIR__ . '/../app/views'),
@@ -32,27 +33,24 @@ Flight::route('POST /plats',              [PlatsController::class, 'ajouter']);
 Flight::route('GET /commande',            [CommandeController::class, 'index']);
 Flight::route('POST /commande/vider',     [CommandeController::class, 'vider']);
 Flight::route('POST /commande/enregistrer',[CommandeController::class, 'enregistrer']);
+Flight::route('GET /caisse',              [PaiementController::class, 'index']);
+Flight::route('POST /caisse/payer',       [PaiementController::class, 'payer']);
+Flight::route('GET /inscription',         [UtilisateurController::class, 'inscription']);
 Flight::route('POST /inscription',        [UtilisateurController::class, 'creer']);
+Flight::route('GET /connexion',           [UtilisateurController::class, 'formulaire']);
 Flight::route('POST /connexion',          [UtilisateurController::class, 'connecter']);
-
-Flight::route('GET /connexion', function () {
-    echo Flight::twig()->render('utilisateur/sign-in.twig', [
-        'erreur' => ''
-    ]);
-});
 
 Flight::route('GET /api/panier',              [CartApiController::class, 'show']);
 Flight::route('PATCH /api/panier/lignes/@id', [CartApiController::class, 'update']);
 Flight::route('DELETE /api/panier',           [CartApiController::class, 'clear']);
 
-// Pages provisoires, pour tester la redirection (remplacées plus tard)
-Flight::route('GET /employe', function () {
-    echo Flight::twig()->render('accueil.twig', ['titre' => 'Espace employé']);
-});
-Flight::route('GET /manager', function () {
-    echo Flight::twig()->render('accueil.twig', ['titre' => 'Espace manager']);
-});
+Flight::route('GET /api/commandes/recherche', [CommandeSearchApiController::class, 'rechercher']);
+Flight::route('GET /api/commandes/@id',       [CommandeSearchApiController::class, 'detail']);
 
-Flight::route('POST /deconnexion', [\App\Controllers\utilisateurController::class, 'deconnecter']);
+// Espaces par rôle : le catalogue est rendu avec les mêmes données que la page d'accueil
+Flight::route('GET /employe', [PlatsController::class, 'index']);
+Flight::route('GET /manager', [PlatsController::class, 'index']);
+
+Flight::route('POST /deconnexion', [UtilisateurController::class, 'deconnecter']);
 
 Flight::start();

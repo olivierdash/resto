@@ -59,6 +59,13 @@
             line-height: 1.5rem;
         }
 
+        .panier-total {
+            margin-left: 0.5rem;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #777;
+        }
+
         /* ── Messages flash ─────────────────────────── */
         .alerte {
             max-width: 900px;
@@ -208,6 +215,9 @@
 <body>
 
     <div class="entete">
+        {% if connecte %}
+            <a href="/caisse" class="panier-lien">🧾 Caisse</a>
+        {% endif %}
         <a href="/commande" class="panier-lien">
             🛒 Commande
         </a>
@@ -260,6 +270,10 @@
                                     {% endif %}
                                 </span>
 
+                                <span class="qte" data-plat-id="{{ plat.id }}">
+                                    {%- set quantite = quantites[plat.id] ?? 0 -%}
+                                    {%- if quantite > 0 %}×{{ quantite }}{% endif -%}
+                                </span>
 
                                 {% if not plat.desactiver %}
                                     <button class="btn-plus"
@@ -285,6 +299,7 @@
   <script>
 (function () {
     const countEl = document.getElementById('panier-count');
+    const totalEl = document.getElementById('panier-total');
 
     async function patchLine(id, delta) {
         const res = await fetch('/api/panier/lignes/' + encodeURIComponent(id), {
@@ -310,13 +325,7 @@
                 const data = await patchLine(id, 1);
 
                 if (countEl) countEl.textContent = data.panier.total_quantite;
-
-                if (data.ligne) {
-                    const qteEl = document.querySelector(
-                        '.qte[data-plat-id="' + id + '"]'
-                    );
-                    if (qteEl) qteEl.textContent = '×' + data.ligne.quantite;
-                }
+                if (totalEl) totalEl.textContent = data.panier.total_prix_fmt;
 
                 btn.classList.add('added');
                 setTimeout(() => btn.classList.remove('added'), 500);

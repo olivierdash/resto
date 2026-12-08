@@ -18,12 +18,15 @@ class PlatsController extends Controller
 
         $snapshot = (new CartService())->snapshot();
 
-        // Ajoute les prix formatés pour Twig
+        // Ajoute les prix formatés et la quantité par plat pour Twig
+        $quantites = [];
         foreach ($snapshot['lignes'] as &$ligne) {
             $ligne['prix_fmt']       = $ligne['prix'] !== null
                 ? Format::formatPrice($ligne['prix']) : '—';
             $ligne['sous_total_fmt'] = Format::formatPrice($ligne['sous_total']);
+            $quantites[(int) $ligne['idPlat']] = (int) $ligne['quantite'];
         }
+        unset($ligne);
 
         $this->render('accueil.twig', [
             'platsParCategorie' => PlatModel::all(),
@@ -32,8 +35,6 @@ class PlatsController extends Controller
             'succes'            => $flash['succes'],
             'peutAjouter'       => $user !== null
                 && $user['role'] === UtilisateurModel::ROLE_MANAGER,
-            'panier'            => $snapshot,
-            'panier_total_fmt'  => Format::formatPrice($snapshot['total_prix']),
         ]);
     }
 
