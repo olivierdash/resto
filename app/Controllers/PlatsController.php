@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Controllers;
 
 use App\Controllers\Interface\Controller;
@@ -40,8 +41,19 @@ class PlatsController extends Controller
         ]);
     }
 
+    private function requireManager(): void
+    {
+        $user = $this->currentUser();
+        if ($user === null || $user['role'] !== UtilisateurModel::ROLE_MANAGER) {
+            $this->flash('erreur', "Accès refusé. Vous devez être manager.");
+            $this->redirect('/');
+            exit;
+        }
+    }
+
     public function ajouter(): void
     {
+        $this->requireManager(); // <-- SÉCURITÉ AJOUTÉE ICI
 
         $data        = Flight::request()->data;
         $libelle     = trim((string) ($data['libelle'] ?? ''));
@@ -50,7 +62,7 @@ class PlatsController extends Controller
 
         if ($libelle === '' || $idCategorie <= 0 || $prix <= 0) {
             $this->flash('erreur', 'Libellé, catégorie et prix obligatoires.');
-            $this->redirect('/');
+            $this->redirect('/manager/catalogue');
             return;
         }
 
@@ -58,8 +70,39 @@ class PlatsController extends Controller
             PlatModel::create($libelle, $idCategorie, $prix);
             $this->flash('succes', "Plat « {$libelle} » ajouté.");
         } catch (\PDOException $e) {
+            error_log('Ajout plat : ' . $e->getMessage());
             $this->flash('erreur', "Impossible d'ajouter « {$libelle} » (doublon ou catégorie invalide).");
         }
-        $this->redirect('/');
+        $this->redirect('/manager/catalogue');
+    }
+
+    public function catalogue(): void
+    {
+        $this->requireManager();
+        $flash = $this->consumeFlash();
+
+        $this->render('manager/catalogue.twig', [
+            'categories' => CategoryModel::all(),
+            'platsParCategorie' => PlatModel::all(),
+            'erreur' => $flash['erreur'],
+            'succes' => $flash['succes'],
+        ]);
+    }
+
+    /**
+     * Active ou désactive un plat (Tâche 8)
+     */
+    public function toggle(int $id): void
+    {
+        $this->requireManager();
+        
+        $plat = PlatModel::find($id);
+        if ($plat) {
+            $nouvelEtat = $plat['desactiver'] == 1 ? 0 : 1;
+            PlatModel::update($id, ['desactiver' => $nouvelEtat]);
+            $this->flash('succes', "Statut du plat mis à jour.");
+        }
+        
+        $this->redirect('/manager/catalogue');
     }
 }

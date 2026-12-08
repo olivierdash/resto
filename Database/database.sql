@@ -24,6 +24,7 @@ CREATE TABLE plats(
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     libelle TEXT NOT NULL UNIQUE,
     idCategorie INTEGER NOT NULL,
+    prix INTEGER NOT NULL CHECK (prix > 0),
     desactiver INTEGER NOT NULL DEFAULT 0 CHECK (desactiver IN (0, 1)),
     FOREIGN KEY (idCategorie) REFERENCES categories(id)
 );
@@ -90,14 +91,33 @@ CREATE TABLE tentatives_connexion(
 );
 
 CREATE INDEX idx_tentatives_email ON tentatives_connexion(email);
+
 CREATE INDEX idx_commandes_date ON commandes(dateCommande);
+
 CREATE INDEX idx_commandes_utilisateur ON commandes(idUtilisateur);
+
 CREATE INDEX idx_lignes_commande ON ligne_commandes(idCommande);
+
 CREATE INDEX idx_paiements_commande ON paiements(idCommande);
+
 CREATE INDEX idx_historique_plat ON historique_plat(idPlat);
 
-INSERT INTO roles (libelle) VALUES ('employe'), ('manager');
+INSERT INTO
+    roles (libelle)
+VALUES
+    ('employe'),
+    ('manager');
 
-INSERT INTO status_commande (libelle) VALUES ('cree'), ('valide'), ('annulee');
+INSERT INTO
+    status_commande (libelle)
+VALUES
+    ('cree'),
+    ('valide'),
+    ('annulee');
 
-INSERT INTO mode_paiement (libelle) VALUES ('especes'), ('mobile_money'), ('carte');
+INSERT INTO
+    mode_paiement (libelle)
+VALUES
+    ('especes'),
+    ('mobile_money'),
+    ('carte');

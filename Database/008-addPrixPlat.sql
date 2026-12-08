@@ -1,1 +1,1 @@
-ALTER TABLE plats ADD prix INTEGER CONSTRAINT chk_prix_positif CHECK (prix > 0) NOT NULL;
+ALTER TABLE plats ADD prix INTEGER CONSTRAINT chk_prix_positif CHECK (prix > 0);

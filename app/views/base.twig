@@ -3,6 +3,22 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Resto{% endblock %}</title>
+    <!-- Ajout de Chart.js pour le graphique (Tâche 7) -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    {# Navigation conditionnelle selon le rôle (PDF 3) #}
+    <div class="container">
+        {% if erreur %}
+            <div class="alert alert-danger">{{ erreur }}</div>
+        {% endif %}
+        {% if succes %}
+            <div class="alert alert-success">{{ succes }}</div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </div>
     <link rel="stylesheet" href="/assets/css/styles.css">
 </head>
 <body>

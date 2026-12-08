@@ -153,4 +153,40 @@
 <div style="margin-top: 20px;">
     <a href="/manager/commandes">Voir la liste détaillée des commandes &rarr;</a>
 </div>
+{# Tâche 7.1 : Graphique d'évolution des ventes #}
+<div class="card" style="margin-top: 20px;">
+    <h2>Évolution du Chiffre d'affaires</h2>
+    <canvas id="caChart" width="400" height="150"></canvas>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const ctx = document.getElementById('caChart').getContext('2d');
+        
+        // Récupération des données depuis Twig (JSON)
+        const labels = {{ stats.ca_periode|map(l => l.periode)|json_encode|raw }};
+        const dataCA = {{ stats.ca_periode|map(l => l.total)|json_encode|raw }};
+
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Chiffre d\'affaires (FCFA)',
+                    data: dataCA,
+                    borderColor: 'rgba(75, 192, 192, 1)',
+                    backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                    tension: 0.1,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: { beginAtZero: true }
+                }
+            }
+        });
+    });
+</script>
 {% endblock %}
