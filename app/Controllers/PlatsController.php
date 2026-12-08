@@ -35,6 +35,8 @@ class PlatsController extends Controller
             'succes'            => $flash['succes'],
             'peutAjouter'       => $user !== null
                 && $user['role'] === UtilisateurModel::ROLE_MANAGER,
+            'connecte'          => $user !== null,
+            'quantites'         => $quantites,
         ]);
     }
 

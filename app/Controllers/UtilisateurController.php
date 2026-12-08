@@ -3,8 +3,8 @@
 
 namespace App\Controllers;
 
+use App\Controllers\Interface\Controller;
 use App\Models\UtilisateurModel;
-use App\Controllers\Controller;
 use Flight;
 
 class UtilisateurController extends Controller

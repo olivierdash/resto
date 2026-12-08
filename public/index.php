@@ -51,9 +51,8 @@ Flight::route('DELETE /api/panier',           [CartApiController::class, 'clear'
 Flight::route('GET /api/commandes/recherche', [CommandeSearchApiController::class, 'rechercher']);
 Flight::route('GET /api/commandes/@id',       [CommandeSearchApiController::class, 'detail']);
 
-// Espaces par rôle : le catalogue est rendu avec les mêmes données que la page d'accueil
+// Espace employé : prise de commande (catalogue + panier)
 Flight::route('GET /employe', [PlatsController::class, 'index']);
-Flight::route('GET /manager', [PlatsController::class, 'index']);
 
 Flight::route('POST /deconnexion', [UtilisateurController::class, 'deconnecter']);
 // Routes protégées pour le Manager (Besoin 2)
@@ -70,9 +69,9 @@ Flight::route('GET /manager/commandes', function () {
     $controller->commandes();
 });
 
-// Attention : vous aviez déjà une route GET /manager provisoire. 
-// Remplacez-la par la redirection vers le dashboard :
+// Espace manager : le tableau de bord est la page d'accueil
 Flight::route('GET /manager', function () {
+    RoleMiddleware::check(UtilisateurModel::ROLE_MANAGER);
     Flight::redirect('/manager/dashboard');
 });
 

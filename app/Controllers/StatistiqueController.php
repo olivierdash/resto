@@ -1,6 +1,7 @@
 <?php
 namespace App\Controllers;
 
+use App\Controllers\Interface\Controller;
 use App\Models\StatistiqueModel;
 use Flight;
 

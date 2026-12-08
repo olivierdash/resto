@@ -3,7 +3,6 @@ namespace App\Controllers;
 
 use App\Controllers\Interface\Controller;
 use App\Models\TableModel;
-use App\Models\UtilisateurModel;
 use App\Services\CartService;
 use App\Services\CommandeService;
 use App\Utils\Format;
