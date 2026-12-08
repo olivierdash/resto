@@ -6,46 +6,9 @@
     <title>{% block title %}Resto{% endblock %}</title>
     <!-- Ajout de Chart.js pour le graphique (Tâche 7) -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <style>
-        body { font-family: sans-serif; margin: 0; padding: 0; }
-        nav { background: #333; color: white; padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; }
-        nav a { color: white; text-decoration: none; margin-right: 15px; }
-        nav a:hover { text-decoration: underline; }
-        .container { padding: 20px; max-width: 1200px; margin: auto; }
-        .alert { padding: 10px; margin-bottom: 15px; border-radius: 4px; }
-        .alert-danger { background: #f8d7da; color: #721c24; }
-        .alert-info { background: #d1ecf1; color: #0c5460; }
-        .alert-success { background: #d4edda; color: #155724; }
-        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
-        th { background-color: #f2f2f2; }
-    </style>
 </head>
 <body>
     {# Navigation conditionnelle selon le rôle (PDF 3) #}
-    <nav>
-        <div>
-            <strong>Resto</strong>
-            {% if session.role is defined %}
-                {% if session.role == 1 %} {# Supposons que 1 = Employé #}
-                    <a href="/employe">Prise de commande</a>
-                {% elseif session.role == 2 %} {# Supposons que 2 = Manager #}
-                    <a href="/manager/dashboard">Tableau de bord</a>
-                    <a href="/manager/catalogue">Catalogue</a>
-                    <a href="/manager/commandes">Commandes</a>
-                {% endif %}
-            {% endif %}
-        </div>
-        <div>
-            {% if session.id is defined %}
-                <span>Bonjour, {{ session.nom }}</span>
-                <a href="/deconnexion">Déconnexion</a>
-            {% else %}
-                <a href="/connexion">Connexion</a>
-            {% endif %}
-        </div>
-    </nav>
-
     <div class="container">
         {% if erreur %}
             <div class="alert alert-danger">{{ erreur }}</div>
@@ -56,5 +19,43 @@
 
         {% block content %}{% endblock %}
     </div>
+    <link rel="stylesheet" href="/assets/css/styles.css">
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="navbar-conteneur">
+            <a href="/" class="navbar-marque">Le Comptoir</a>
+
+            <input type="checkbox" id="navbar-toggle" class="navbar-toggle-input">
+            <label for="navbar-toggle" class="navbar-toggle-label" aria-label="Afficher le menu">
+                <span></span><span></span><span></span>
+            </label>
+
+            <ul class="navbar-liens">
+                <li><a href="/">Menu</a></li>
+                <li><a href="/commande">Panier</a></li>
+
+                {% if session.id %}
+                    <li>
+                        <form method="post" action="/deconnexion" class="inline">
+                            <button type="submit" class="navbar-deconnexion">Déconnexion</button>
+                        </form>
+                    </li>
+                {% else %}
+                    <li><a href="/connexion">Connexion</a></li>
+                {% endif %}
+            </ul>
+        </div>
+    </nav>
+
+    <main class="contenu-principal">
+        {% if succes %}<div class="alerte succes">{{ succes }}</div>{% endif %}
+        {% if erreur %}<div class="alerte erreur">{{ erreur }}</div>{% endif %}
+
+        {% block body %}{% endblock %}
+    </main>
+
+    {% block scripts %}{% endblock %}
 </body>
 </html>
