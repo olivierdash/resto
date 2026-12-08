@@ -41,12 +41,4 @@ abstract class Controller
             'role' => (int) $s->get('role', 0),
         ];
     }
-
-    protected function requireRole(array $roles): void
-    {
-        $user = $this->currentUser();
-        if ($user === null || !in_array($user['role'], $roles, true)) {
-            Flight::halt(403, 'Accès refusé.');
-        }
-    }
 }
