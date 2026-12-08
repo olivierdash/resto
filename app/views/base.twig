@@ -4,25 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}Resto{% endblock %}</title>
-    <!-- Ajout de Chart.js pour le graphique (Tâche 7) -->
+    <link rel="stylesheet" href="/assets/css/styles.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
-    {# Navigation conditionnelle selon le rôle (PDF 3) #}
-    <div class="container">
-        {% if erreur %}
-            <div class="alert alert-danger">{{ erreur }}</div>
-        {% endif %}
-        {% if succes %}
-            <div class="alert alert-success">{{ succes }}</div>
-        {% endif %}
 
-        {% block content %}{% endblock %}
-    </div>
-    <link rel="stylesheet" href="/assets/css/styles.css">
-</head>
-<body>
-
+    {# ============ NAVBAR (toujours en haut) ============ #}
     <nav class="navbar">
         <div class="navbar-conteneur">
             <a href="/" class="navbar-marque">Le Comptoir</a>
@@ -33,13 +20,22 @@
             </label>
 
             <ul class="navbar-liens">
-                <li><a href="/">Menu</a></li>
-                <li><a href="/commande">Panier</a></li>
-
                 {% if session.id %}
+                    {% if session.role == 2 %}
+                        {# --- MENU MANAGER (PDF 3) --- #}
+                        <li><a href="/manager/dashboard">Tableau de bord</a></li>
+                        <li><a href="/manager/catalogue">Catalogue</a></li>
+                        <li><a href="/manager/commandes">Commandes</a></li>
+                    {% else %}
+                        {# --- MENU EMPLOYÉ (PDF 3) --- #}
+                        <li><a href="/">Menu</a></li>
+                        <li><a href="/commande">Panier</a></li>
+                    {% endif %}
                     <li>
                         <form method="post" action="/deconnexion" class="inline">
-                            <button type="submit" class="navbar-deconnexion">Déconnexion</button>
+                            <button type="submit" class="navbar-deconnexion">
+                                Déconnexion ({{ session.nom }})
+                            </button>
                         </form>
                     </li>
                 {% else %}
@@ -49,13 +45,16 @@
         </div>
     </nav>
 
+    {# ============ ZONE DE CONTENU ============ #}
     <main class="contenu-principal">
         {% if succes %}<div class="alerte succes">{{ succes }}</div>{% endif %}
         {% if erreur %}<div class="alerte erreur">{{ erreur }}</div>{% endif %}
 
-        {% block body %}{% endblock %}
+        {% block content %}{% endblock %}
     </main>
 
+    {# ============ SCRIPTS SPÉCIFIQUES À LA PAGE ============ #}
     {% block scripts %}{% endblock %}
+
 </body>
 </html>

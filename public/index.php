@@ -33,6 +33,7 @@ $mwStaff   = new RoleMiddleware(
     UtilisateurModel::ROLE_MANAGER
 );
 
+// ─── Routes publiques ───────────────────────────────────────────
 Flight::route('GET /', [PlatsController::class, 'index']);
 
 Flight::group('/commande', function () {
@@ -58,18 +59,19 @@ Flight::group('/api/panier', function () {
     Flight::route('DELETE /',          [CartApiController::class, 'clear']);
 });
 
-Flight::group('', function () {
-    Flight::route('POST /plats', [PlatsController::class, 'ajouter']);
-
-    Flight::group('/manager', function () {
-        Flight::route('GET /dashboard', [StatistiqueController::class, 'dashboard']);
-        Flight::route('GET /commandes', [StatistiqueController::class, 'commandes']);
-        Flight::route('GET /', function () {
-            Flight::redirect('/manager/dashboard');
-        });
+// ─── Routes Manager (protégées par RoleMiddleware) ──────────────
+Flight::group('/manager', function () {
+    Flight::route('GET /dashboard',         [StatistiqueController::class, 'dashboard']);
+    Flight::route('GET /commandes',         [StatistiqueController::class, 'commandes']);
+    Flight::route('GET /catalogue',         [PlatsController::class, 'catalogue']);
+    Flight::route('POST /plats/ajouter',    [PlatsController::class, 'ajouter']);
+    Flight::route('POST /plats/@id/toggle', [PlatsController::class, 'toggle']);
+    Flight::route('GET /', function () {
+        Flight::redirect('/manager/dashboard');
     });
 }, [$mwManager]);
 
+// ─── Routes Employé + Manager (staff) ───────────────────────────
 Flight::group('', function () {
     Flight::route('GET /employe',               [PlatsController::class, 'index']);
     Flight::route('POST /commande/enregistrer', [CommandeController::class, 'enregistrer']);
@@ -85,9 +87,19 @@ Flight::group('', function () {
     });
 }, [$mwStaff]);
 
+// ─── Hook : injecter la session dans Twig (AVANT start) ─────────
+Flight::before('start', function () {
+    if (Flight::twig()) {
+        Flight::twig()->getEnvironment()->addGlobal('session', [
+            'id'   => Flight::session()->get('id'),
+            'nom'  => Flight::session()->get('nom'),
+            'role' => Flight::session()->get('role'),
+        ]);
+    }
+});
+
 // ─── 404 : toute URL qui ne correspond à aucune route ───────────
 Flight::map('notFound', function () {
-    // Les appels API restent du JSON, jamais du HTML.
     if (str_starts_with(Flight::request()->url, '/api/')) {
         \App\Utils\ApiResponse::notFound('Ressource introuvable.');
         return;
@@ -101,10 +113,5 @@ Flight::map('notFound', function () {
         'chemin'  => Flight::request()->url,
     ]);
 });
-
-// Routes catalogue manager
-Flight::route('GET /manager/catalogue', [PlatsController::class, 'catalogue']);
-Flight::route('POST /manager/plats/ajouter', [PlatsController::class, 'ajouter']);
-Flight::route('POST /manager/plats/@id/toggle', [PlatsController::class, 'toggle']);
 
 Flight::start();
