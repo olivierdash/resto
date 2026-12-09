@@ -1,0 +1,1 @@
+ALTER TABLE clients ADD mdp TEXT NOT NULL;

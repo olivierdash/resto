@@ -1,0 +1,243 @@
+{% extends 'base.twig' %}
+
+{% block title %}{{ titre }} — Le Comptoir{% endblock %}
+
+{% block body %}
+<div class="pile">
+
+    {# ─── En-tête de page ────────────────────────────── #}
+    <div class="barre">
+        <h1>{{ titre }}</h1>
+        <div class="ml-auto" style="display:flex; gap:1rem; align-items:center;">
+            <span class="badge">{{ total }} client{{ total > 1 ? 's' : '' }}</span>
+            <button type="button" class="btn btn-primaire" id="btn-ouvrir-modal">
+                + Ajouter un client
+            </button>
+        </div>
+    </div>
+
+    {# ─── Barre de recherche ─────────────────────────── #}
+    <div class="carte">
+        <div class="carte-corps">
+            <form method="get" action="/manager/clients" class="formulaire-ligne">
+                <div class="recherche" style="flex: 1;">
+                    <input type="text" name="q" value="{{ terme }}" 
+                           placeholder="Rechercher par nom, prénom, téléphone ou email…">
+                </div>
+                <button type="submit" class="btn btn-primaire">Rechercher</button>
+                {% if terme %}
+                    <a href="/manager/clients" class="btn btn-secondaire">Réinitialiser</a>
+                {% endif %}
+            </form>
+        </div>
+    </div>
+
+    {# ─── Tableau des clients ────────────────────────── #}
+    <div class="carte">
+        <div class="defilement">
+            <table class="tableau tableau-compact">
+                <thead>
+                    <tr>
+                        <th>Nom</th>
+                        <th>Prénom</th>
+                        <th>Téléphone</th>
+                        <th>Email</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for client in clients %}
+                        <tr>
+                            <td class="fort">{{ client.nom }}</td>
+                            <td>{{ client.prenom ?? '<span class="discret">—</span>'|raw }}</td>
+                            <td>{{ client.telephone ?? '<span class="discret">—</span>'|raw }}</td>
+                            <td>{{ client.email ?? '<span class="discret">—</span>'|raw }}</td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="4" class="vide">
+                                {% if terme %}
+                                    Aucun client ne correspond à « {{ terme }} ».
+                                {% else %}
+                                    Aucun client enregistré pour le moment.
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    {# ─── Pagination ─────────────────────────────────── #}
+    {% if pages > 1 %}
+        <div class="pagination">
+            {% if page > 1 %}
+                <a href="/manager/clients?q={{ terme|url_encode }}&page={{ page - 1 }}" class="btn btn-secondaire">← Précédent</a>
+            {% else %}
+                <span class="btn btn-secondaire" style="opacity: 0.5; pointer-events: none;">← Précédent</span>
+            {% endif %}
+
+            <span class="discret">Page {{ page }} sur {{ pages }}</span>
+
+            {% if page < pages %}
+                <a href="/manager/clients?q={{ terme|url_encode }}&page={{ page + 1 }}" class="btn btn-secondaire">Suivant →</a>
+            {% else %}
+                <span class="btn btn-secondaire" style="opacity: 0.5; pointer-events: none;">Suivant →</span>
+            {% endif %}
+        </div>
+    {% endif %}
+
+</div>
+
+{# ─── Modal d'ajout de client ────────────────────────── #}
+<div id="modal-client" class="modal-overlay" style="display: none;">
+    <div class="modal-contenu carte" style="width: 100%; max-width: 500px;">
+        <div class="carte-entete">
+            <h2>Ajouter un client</h2>
+            <button type="button" id="fermer-modal" style="border: none; background: transparent; color: #fff; font-size: 1.5rem; cursor: pointer;">&times;</button>
+        </div>
+        <div class="carte-corps">
+            <div id="modal-erreur" class="alerte erreur" style="display: none; margin-bottom: 1rem;"></div>
+            
+            <form id="form-client" class="formulaire">
+                <label>
+                    Nom <span style="color: #a12626;">*</span>
+                    <input type="text" name="nom" required autocomplete="off">
+                </label>
+                <label>
+                    Prénom
+                    <input type="text" name="prenom" autocomplete="off">
+                </label>
+                <label>
+                    Téléphone
+                    <input type="tel" name="telephone" autocomplete="off">
+                </label>
+                <label>
+                    Email
+                    <input type="email" name="email" autocomplete="off">
+                </label>
+
+                <div style="display: flex; gap: 1rem; justify-content: flex-end; margin-top: 1rem;">
+                    <button type="button" class="btn btn-secondaire" id="annuler-modal">Annuler</button>
+                    <button type="submit" class="btn btn-primaire" id="btn-submit-client">
+                        <span class="texte-bouton">Ajouter</span>
+                        <span class="spinner" style="display: none;"></span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    .modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+        padding: 1rem;
+    }
+    .modal-contenu {
+        animation: slideDown 0.2s ease-out;
+    }
+    @keyframes slideDown {
+        from { transform: translateY(-20px); opacity: 0; }
+        to { transform: translateY(0); opacity: 1; }
+    }
+    .spinner {
+        display: inline-block;
+        width: 1rem;
+        height: 1rem;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        border-radius: 50%;
+        border-top-color: #fff;
+        animation: spin 0.8s linear infinite;
+        vertical-align: middle;
+        margin-left: 0.5rem;
+    }
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function() {
+    const modal = document.getElementById('modal-client');
+    const btnOuvrir = document.getElementById('btn-ouvrir-modal');
+    const btnFermer = document.getElementById('fermer-modal');
+    const btnAnnuler = document.getElementById('annuler-modal');
+    const form = document.getElementById('form-client');
+    const btnSubmit = document.getElementById('btn-submit-client');
+    const texteBouton = btnSubmit.querySelector('.texte-bouton');
+    const spinner = btnSubmit.querySelector('.spinner');
+    const modalErreur = document.getElementById('modal-erreur');
+
+    // Ouvrir le modal
+    btnOuvrir.addEventListener('click', () => {
+        form.reset();
+        modalErreur.style.display = 'none';
+        modal.style.display = 'flex';
+        form.querySelector('input[name="nom"]').focus();
+    });
+
+    // Fermer le modal
+    const fermerModal = () => {
+        modal.style.display = 'none';
+    };
+    btnFermer.addEventListener('click', fermerModal);
+    btnAnnuler.addEventListener('click', fermerModal);
+    
+    // Fermer en cliquant sur l'overlay
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) {
+            fermerModal();
+        }
+    });
+
+    // Soumission AJAX
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        // Réinitialiser l'état
+        modalErreur.style.display = 'none';
+        btnSubmit.disabled = true;
+        texteBouton.textContent = 'Ajout en cours…';
+        spinner.style.display = 'inline-block';
+
+        const formData = new FormData(form);
+
+        try {
+            const res = await fetch('/manager/clients', {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'Accept': 'application/json'
+                }
+            });
+
+            const data = await res.json();
+
+            if (!res.ok) {
+                throw new Error(data.erreur || 'Erreur lors de la création du client.');
+            }
+
+            // Succès : on recharge la page pour voir le nouveau client
+            window.location.reload();
+
+        } catch (err) {
+            modalErreur.textContent = err.message;
+            modalErreur.style.display = 'block';
+        } finally {
+            btnSubmit.disabled = false;
+            texteBouton.textContent = 'Ajouter';
+            spinner.style.display = 'none';
+        }
+    });
+})();
+</script>
+{% endblock %}

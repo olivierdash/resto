@@ -1,0 +1,70 @@
+<?php
+
+namespace App\Controllers;
+
+use App\Controllers\Interface\Controller;
+use App\Models\ClientModel;
+use Flight;
+
+class ClientController extends Controller
+{
+    public function index(): void
+    {
+        $flash = $this->consumeFlash();
+
+        // Récupération des paramètres de l'URL
+        $terme = trim((string) (Flight::request()->query['q'] ?? ''));
+        $page  = max(1, (int) (Flight::request()->query['page'] ?? 1));
+
+        // Appel au modèle qui gère la recherche et la pagination en SQL
+        $resultat = ClientModel::rechercher([
+            'terme'  => $terme,
+            'page'   => $page,
+            'limite' => 15,
+        ]);
+
+        $this->render('manager/client.twig', [
+            'titre'   => 'Gestion des clients',
+            'clients' => $resultat['clients'],
+            'total'   => $resultat['total'],
+            'page'    => $resultat['page'],
+            'pages'   => $resultat['pages'],
+            'terme'   => $terme,
+            'erreur'  => $flash['erreur'],
+            'succes'  => $flash['succes'],
+        ]);
+    }
+
+    public function creer(): void
+    {
+        $data = Flight::request()->data;
+
+        $nom       = trim((string) ($data['nom'] ?? ''));
+        $prenom    = trim((string) ($data['prenom'] ?? ''));
+        $telephone = trim((string) ($data['telephone'] ?? ''));
+        $email     = trim((string) ($data['email'] ?? ''));
+        $mdp = trim((string) ($data['mdp'] ?? ''));
+
+        if ($nom === '') {
+            Flight::json(['erreur' => 'Le nom est obligatoire.'], 400);
+            return;
+        }
+
+        try {
+            $id = ClientModel::creer([
+                'nom'       => $nom,
+                'prenom'    => $prenom,
+                'telephone' => $telephone,
+                'email'     => $email,
+                'mdp'       => password_hash($mdp, PASSWORD_DEFAULT),
+            ]);
+            Flight::session()->set('id',   (int) $id);
+            Flight::session()->set('nom',  $prenom . ' ' . $nom);
+
+            $this->redirect('/', ['succes' => "Votre compte a été créé avec succès."]);
+        } catch (\Throwable $e) {
+            error_log('Erreur création client : ' . $e->getMessage());
+            Flight::json(['erreur' => 'Impossible de créer le client.'], 500);
+        }
+    }
+}

@@ -2,8 +2,6 @@
 
 {% block body %}
     <div class="pile colonne-etroite">
-        {% if succes %}<div class="alerte succes" role="status">{{ succes }}</div>{% endif %}
-        {% if erreur %}<div class="alerte erreur" role="alert">{{ erreur }}</div>{% endif %}
 
         <section class="carte">
             <h1 class="carte-entete">Connexion</h1>
@@ -19,6 +17,9 @@
                 </label>
 
                 <button type="submit" class="btn btn-primaire">Se connecter</button>
+                <p class="discret">
+                    Pas encore de compte ? <a href="/inscription">S'inscrire</a>
+                </p>
             </form>
         </section>
     </div>
