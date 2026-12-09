@@ -5,6 +5,7 @@ use flight\Session;
 use App\Controllers\Api\CartApiController;
 use App\Controllers\Api\CommandeSearchApiController;
 use App\Controllers\CommandeController;
+use App\Controllers\ClientController;
 use App\Controllers\PaiementController;
 use App\Controllers\PlatsController;
 use App\Controllers\StatistiqueController;
@@ -43,7 +44,7 @@ Flight::group('/commande', function () {
 
 Flight::group('/inscription', function () {
     Flight::route('GET /',  [UtilisateurController::class, 'inscription']);
-    Flight::route('POST /', [UtilisateurController::class, 'creer']);
+    Flight::route('POST /', [ClientController::class, 'creer']);
 });
 
 Flight::group('/connexion', function () {
@@ -69,6 +70,8 @@ Flight::group('', function () {
     Flight::group('/manager', function () {
         Flight::route('GET /dashboard', [StatistiqueController::class, 'dashboard']);
         Flight::route('GET /commandes', [StatistiqueController::class, 'commandes']);
+        Flight::route('GET /clients',  [ClientController::class, 'index']);
+        Flight::route('POST /clients', [ClientController::class, 'creer']);
         Flight::route('GET /', function () {
             Flight::redirect('/manager/dashboard');
         });
@@ -92,15 +95,14 @@ Flight::group('', function () {
 }, [$mwStaff]);
 
 // ─── Hook : injecter la session dans Twig (AVANT start) ─────────
-// Flight::before('start', function () {
-//     if (Flight::twig()) {
-//         Flight::twig()->getEnvironment()->addGlobal('session', [
-//             'id'   => Flight::session()->get('id'),
-//             'nom'  => Flight::session()->get('nom'),
-//             'role' => Flight::session()->get('role'),
-//         ]);
-//     }
-// });
+Flight::before('start', function () {
+    $s = Flight::session();
+    Flight::twig()->addGlobal('session', [
+        'id'   => $s->get('id'),
+        'nom'  => $s->get('nom'),
+        'role' => $s->get('role'),
+    ]);
+});
 
 // ─── 404 : toute URL qui ne correspond à aucune route ───────────
 Flight::map('notFound', function () {

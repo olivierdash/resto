@@ -1,30 +1,38 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Inscription</title>
-</head>
-<body>
-    <main>
-        <h1>Inscription</h1>
+{% extends 'base.twig' %}
 
-        {% if succes %}
-            <p role="status">{{ succes }}</p>
-        {% endif %}
-        {% if erreur %}
-            <p role="alert">{{ erreur }}</p>
-        {% endif %}
+{% block title %}Inscription{% endblock %}
 
-        <form action="/inscription" method="post">
-            <input type="text" name="nom" placeholder="Votre nom" required>
-            <input type="text" name="prenom" placeholder="Votre prénom" required>
-            <input type="email" name="email" placeholder="Votre email" required>
-            <input type="password" name="mdp" placeholder="Mot de passe" required>
-            <input type="submit" value="S'inscrire">
-        </form>
+{% block body %}
+    <div class="pile colonne-etroite">
+        <section class="carte">
+            <h1 class="carte-entete">Inscription</h1>
+            <form action="/inscription" method="post" class="formulaire carte-corps">
+                <label>
+                    Nom
+                    <input type="text" name="nom" placeholder="Votre nom" required>
+                </label>
 
-        <p><a href="/connexion">Déjà un compte ? Se connecter</a></p>
-    </main>
-</body>
-</html>
+                <label>
+                    Prénom
+                    <input type="text" name="prenom" placeholder="Votre prénom" required>
+                </label>
+
+                <label>
+                    Email
+                    <input type="email" name="email" placeholder="Votre email" required>
+                </label>
+
+                <label>
+                    Mot de passe
+                    <input type="password" name="mdp" placeholder="Mot de passe" required>
+                </label>
+
+                <button type="submit" class="btn btn-primaire">S'inscrire</button>
+            </form>
+        </section>
+
+        <p class="texte-centre">
+            <a href="/connexion" class="lien">Déjà un compte ? Se connecter</a>
+        </p>
+    </div>
+{% endblock %}

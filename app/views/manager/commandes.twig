@@ -41,7 +41,7 @@
                         <td class="nowrap">{{ cmd.prenom }} {{ cmd.nom }}</td>
                         <td class="texte-droite nowrap">
                             {% if cmd.montant %}
-                            <span class="montant">{{ cmd.montant|number_format(2, ',', ' ') }} FCFA</span>
+                            <span class="montant">{{ cmd.montant|number_format(2, ',', ' ') }}</span>
                             {% else %}
                             <span class="discret">Non payé</span>
                             {% endif %}

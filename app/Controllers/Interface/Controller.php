@@ -10,8 +10,11 @@ abstract class Controller
         echo Flight::twig()->render($template, $data);
     }
 
-    protected function redirect(string $url): void
+    protected function redirect(string $url, array $flash = []): void
     {
+        foreach ($flash as $key => $message) {
+            $this->flash($key, $message);
+        }
         Flight::redirect($url);
     }
 
