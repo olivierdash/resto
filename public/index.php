@@ -5,6 +5,7 @@ error_reporting(E_ALL);
 use flight\Session;
 use App\Controllers\Api\CartApiController;
 use App\Controllers\Api\CommandeSearchApiController;
+use App\Controllers\Api\ClientApiController;
 use App\Controllers\CommandeController;
 use App\Controllers\ClientController;
 use App\Controllers\PaiementController;
@@ -70,12 +71,10 @@ Flight::group('', function () {
 
     Flight::group('/manager', function () {
         Flight::route('GET /dashboard', [StatistiqueController::class, 'dashboard']);
-        Flight::route('GET /commandes', [StatistiqueController::class, 'commandes']);
         Flight::route('GET /catalogue',            [PlatsController::class, 'catalogue']);
         Flight::route('POST /plats/ajouter',       [PlatsController::class, 'ajouter']);
         Flight::route('POST /plats/@id/toggle',    [PlatsController::class, 'toggle']);
-        Flight::route('GET /clients',  [ClientController::class, 'index']);
-        Flight::route('POST /clients', [ClientController::class, 'creer']);
+        
         Flight::route('GET /', function () {
             Flight::redirect('/manager/dashboard');
         });
@@ -95,6 +94,15 @@ Flight::group('', function () {
     Flight::group('/api/commandes', function () {
         Flight::route('GET /recherche', [CommandeSearchApiController::class, 'rechercher']);
         Flight::route('GET /@id',       [CommandeSearchApiController::class, 'detail']);
+    });
+
+    Flight::route('GET /commandes', [StatistiqueController::class, 'commandes']);
+    Flight::route('GET /clients',  [ClientController::class, 'index']);
+    Flight::route('POST /clients', [ClientController::class, 'creer']);
+
+    Flight::group('/api/clients', function () {
+        Flight::route('GET /recherche', [ClientApiController::class, 'rechercher']);
+        Flight::route('POST /',         [ClientController::class, 'creer']);
     });
 }, [$mwStaff]);
 

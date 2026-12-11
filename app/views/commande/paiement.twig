@@ -3,11 +3,16 @@
 {% block body %}
     <div class="pile" id="app">
         <div class="carte carte-debordante">
-            <div class="carte-corps recherche">
-                <label for="recherche">Rechercher une commande</label>
-                <input id="recherche" type="text" autocomplete="off"
-                       placeholder="N° commande, id, table, nom du client…">
-                <div class="suggestions" id="suggestions"></div>
+            <div class="carte-corps">
+                <div class="grille">
+                    <div class="recherche">
+                        <label for="recherche">Rechercher une commande</label>
+                        <input id="recherche" type="text" autocomplete="off"
+                               placeholder="N° commande, id, table, nom du client…">
+                        <div class="suggestions" id="suggestions"></div>
+                    </div>
+                    {% include 'partials/client_picker.twig' with { input_name: 'idClient', label: 'Associer / changer le client (optionnel)' } %}
+                </div>
             </div>
         </div>
 
@@ -90,6 +95,10 @@
             try {
                 const cmd = await api('/api/commandes/' + id);
                 afficherDetail(cmd);
+                // Pré-remplir le picker client avec le client déjà associé (s'il existe)
+                if (window.ClientPicker && window.ClientPicker.setClient) {
+                    window.ClientPicker.setClient(cmd.client || null);
+                }
             } catch (e) {
                 detail.innerHTML = `<div class="vide">${e.message}</div>`;
             }
@@ -139,6 +148,7 @@
                 </div>
                 <form method="post" action="/caisse/payer" class="carte-pied formulaire-ligne">
                     <input type="hidden" name="idCommande" value="${cmd.id}">
+                    <input type="hidden" name="idClient" id="paiement-id-client" value="${cmd.client?.id || ''}">
                     <label>
                         Mode de paiement
                         <select name="idModePaiement" required>
@@ -166,6 +176,12 @@
         });
 
         window.__MODES__ = {{ modes|json_encode|raw }};
+
+        // Synchronise le client sélectionné (picker) avec le champ caché du formulaire de paiement.
+        document.addEventListener('client-change', (e) => {
+            const hidden = document.getElementById('paiement-id-client');
+            if (hidden) hidden.value = e.detail && e.detail.id ? e.detail.id : '';
+        });
     })();
     </script>
 {% endblock %}

@@ -17,13 +17,14 @@ class CommandeService
     public function creer(
         array $lignes,
         int $idUtilisateur,
-        int $idTable
+        int $idTable,
+        ?int $idClient = null
     ): array {
         $this->validate($lignes, $idUtilisateur, $idTable);
 
         $idStatus = CommandeModel::statutInitial();
 
-        return CommandeModel::enregistrer($lignes, $idUtilisateur, $idTable, $idStatus);
+        return CommandeModel::enregistrer($lignes, $idUtilisateur, $idTable, $idStatus, $idClient);
     }
 
     private function validate(array $lignes, int $idUtilisateur, int $idTable): void

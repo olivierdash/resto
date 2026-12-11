@@ -1,0 +1,229 @@
+{#
+  Client picker réutilisable.
+  Variables attendues:
+    - input_name (string) : nom du champ hidden (default: idClient)
+    - show_label (bool)   : afficher le label (default: true)
+    - label (string)      : texte du label
+#}
+{% set input_name = input_name|default('idClient') %}
+{% set label = label|default('Client (optionnel)') %}
+{% set show_label = show_label is defined ? show_label : true %}
+
+<div class="client-picker" data-client-picker>
+    {% if show_label %}
+    <label for="client-search">{{ label }}</label>
+    {% endif %}
+    <div class="recherche">
+        <input id="client-search" type="text" class="client-search-input"
+               autocomplete="off" placeholder="Nom, prénom, téléphone…">
+        <input type="hidden" name="{{ input_name }}" id="client-id-input" value="">
+        <div class="suggestions client-suggestions"></div>
+    </div>
+    <div class="client-picker-actions" style="display:flex; gap:.5rem; align-items:center; margin-top:.35rem;">
+        <span class="discret client-selected-label" style="display:none;"></span>
+        <button type="button" class="btn btn-secondaire btn-compact client-clear-btn" style="display:none;">Retirer</button>
+        <button type="button" class="btn btn-secondaire btn-compact client-add-btn">+ Nouveau client</button>
+    </div>
+</div>
+
+<div class="modal-overlay client-modal" style="display:none;">
+    <div class="modal-contenu carte" style="width:100%; max-width:500px;">
+        <div class="carte-entete">
+            <h2>Ajouter un client</h2>
+            <button type="button" class="client-modal-close" style="border:none;background:transparent;color:#fff;font-size:1.5rem;cursor:pointer;">&times;</button>
+        </div>
+        <div class="carte-corps">
+            <div class="alerte erreur client-modal-erreur" style="display:none; margin-bottom:1rem;"></div>
+            <div class="formulaire client-modal-form">
+                <label>Nom <span style="color:#a12626;">*</span>
+                    <input type="text" name="nom" autocomplete="off">
+                </label>
+                <label>Prénom
+                    <input type="text" name="prenom" autocomplete="off">
+                </label>
+                <label>Téléphone
+                    <input type="tel" name="telephone" autocomplete="off">
+                </label>
+                <label>Email
+                    <input type="email" name="email" autocomplete="off">
+                </label>
+                <div style="display:flex; gap:1rem; justify-content:flex-end; margin-top:1rem;">
+                    <button type="button" class="btn btn-secondaire client-modal-cancel">Annuler</button>
+                    <button type="button" class="btn btn-primaire client-modal-submit">
+                        <span class="texte-bouton">Ajouter</span>
+                        <span class="spinner" style="display:none;"></span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.client-picker .btn-compact { padding: .25rem .6rem; font-size: .85rem; }
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.5); display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 1rem; }
+.modal-contenu { animation: slideDown .2s ease-out; }
+@keyframes slideDown { from { transform: translateY(-20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+.spinner { display: inline-block; width: 1rem; height: 1rem; border: 2px solid rgba(255,255,255,.3); border-radius: 50%; border-top-color: #fff; animation: spin .8s linear infinite; vertical-align: middle; margin-left: .5rem; }
+@keyframes spin { to { transform: rotate(360deg); } }
+</style>
+
+<script>
+(function () {
+    const root = document.querySelector('[data-client-picker]');
+    if (!root || root.dataset.ready) return;
+    root.dataset.ready = '1';
+
+    const input     = root.querySelector('.client-search-input');
+    const hidden    = root.querySelector('#client-id-input');
+    const sugg      = root.querySelector('.client-suggestions');
+    const selected  = root.querySelector('.client-selected-label');
+    const clearBtn  = root.querySelector('.client-clear-btn');
+    const addBtn    = root.querySelector('.client-add-btn');
+
+    const modal     = document.querySelector('.client-modal');
+    const modalForm = modal.querySelector('.client-modal-form');
+    const modalErr  = modal.querySelector('.client-modal-erreur');
+    const modalClose= modal.querySelector('.client-modal-close');
+    const modalCancel=modal.querySelector('.client-modal-cancel');
+    const modalSubmit=modal.querySelector('.client-modal-submit');
+    const modalSpin = modalSubmit.querySelector('.spinner');
+    const modalTxt  = modalSubmit.querySelector('.texte-bouton');
+
+    let timer = null;
+    let seq = 0;
+
+    function emit(client) {
+        root.dispatchEvent(new CustomEvent('client-change', {
+            bubbles: true,
+            detail: { id: client ? client.id : null, client: client || null }
+        }));
+    }
+
+    function setClient(client) {
+        hidden.value = client ? (client.id || '') : '';
+        input.value = client ? (client.label || ((client.prenom || '') + ' ' + (client.nom || '')).trim()) : '';
+        selected.textContent = client ? ('Client : ' + input.value) : '';
+        selected.style.display = client ? 'inline' : 'none';
+        clearBtn.style.display = client ? 'inline-flex' : 'none';
+        sugg.classList.remove('ouvert');
+        emit(client);
+    }
+
+    // API publique simple pour pré-remplir depuis une autre page/script.
+    window.ClientPicker = window.ClientPicker || {};
+    window.ClientPicker.setClient = setClient;
+    window.ClientPicker.getClientId = () => hidden.value ? parseInt(hidden.value, 10) : null;
+
+    async function rechercher(q) {
+        const cur = ++seq;
+        try {
+            const res = await fetch('/api/clients/recherche?q=' + encodeURIComponent(q), {
+                headers: { 'Accept': 'application/json' }
+            });
+            const json = await res.json();
+            if (cur !== seq) return;
+            if (!res.ok) throw new Error(json.error?.message || json.erreur || 'Erreur');
+            afficher(json.data || []);
+        } catch (e) {
+            if (cur !== seq) return;
+            sugg.innerHTML = '<div class="vide-sugg">Erreur de recherche.</div>';
+            sugg.classList.add('ouvert');
+        }
+    }
+
+    function afficher(clients) {
+        if (!clients.length) {
+            sugg.innerHTML = '<div class="vide-sugg">Aucun client trouvé.</div>';
+            sugg.classList.add('ouvert');
+            return;
+        }
+        sugg.innerHTML = clients.map(c => {
+            const nom = ((c.prenom || '') + ' ' + (c.nom || '')).trim();
+            const meta = [c.telephone, c.email].filter(Boolean).join(' · ');
+            return `<div class="suggestion" data-id="${c.id}" data-label="${nom.replace(/"/g,'&quot;')}">
+                <div class="numero">${nom}</div>
+                <div class="meta">${meta || '—'}</div>
+            </div>`;
+        }).join('');
+        sugg.classList.add('ouvert');
+        sugg.querySelectorAll('.suggestion').forEach(el => {
+            el.addEventListener('click', () => {
+                const c = clients.find(x => String(x.id) === el.dataset.id);
+                setClient(c || { id: el.dataset.id, label: el.dataset.label });
+            });
+        });
+    }
+
+    input.addEventListener('input', () => {
+        hidden.value = '';
+        selected.style.display = 'none';
+        clearBtn.style.display = 'none';
+        emit(null);
+        clearTimeout(timer);
+        timer = setTimeout(() => rechercher(input.value.trim()), 250);
+    });
+    input.addEventListener('focus', () => { if (input.value.trim() !== '' || !hidden.value) rechercher(input.value.trim()); });
+
+    clearBtn.addEventListener('click', () => { input.value = ''; setClient(null); });
+
+    document.addEventListener('click', (e) => {
+        if (!e.target.closest('[data-client-picker] .recherche')) sugg.classList.remove('ouvert');
+    });
+
+    function openModal() {
+        modalForm.querySelectorAll('input').forEach(i => { i.value = ''; });
+        modalErr.style.display = 'none';
+        modal.style.display = 'flex';
+        const nom = modalForm.querySelector('input[name="nom"]');
+        if (nom) nom.focus();
+    }
+    function closeModal() { modal.style.display = 'none'; }
+
+    addBtn.addEventListener('click', openModal);
+    modalClose.addEventListener('click', closeModal);
+    modalCancel.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+    // Avoid nested-form issues when picker is inside a form.
+    if (modal.parentElement !== document.body) document.body.appendChild(modal);
+
+    async function submitClient() {
+        modalErr.style.display = 'none';
+        const nom = modalForm.querySelector('input[name="nom"]').value.trim();
+        if (!nom) {
+            modalErr.textContent = 'Le nom est obligatoire.';
+            modalErr.style.display = 'block';
+            return;
+        }
+        modalSubmit.disabled = true;
+        modalTxt.textContent = 'Ajout en cours…';
+        modalSpin.style.display = 'inline-block';
+        try {
+            const fd = new FormData();
+            modalForm.querySelectorAll('input').forEach(i => fd.append(i.name, i.value));
+            const res = await fetch('/api/clients', {
+                method: 'POST',
+                body: fd,
+                headers: { 'Accept': 'application/json' }
+            });
+            const json = await res.json();
+            if (!res.ok) throw new Error(json.erreur || json.error?.message || 'Erreur lors de la création du client.');
+            const client = json.data;
+            closeModal();
+            setClient(client);
+        } catch (err) {
+            modalErr.textContent = err.message;
+            modalErr.style.display = 'block';
+        } finally {
+            modalSubmit.disabled = false;
+            modalTxt.textContent = 'Ajouter';
+            modalSpin.style.display = 'none';
+        }
+    }
+
+    modalSubmit.addEventListener('click', submitClient);
+    modalForm.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); submitClient(); }
+    });
+})();
+</script>

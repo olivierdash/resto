@@ -19,14 +19,14 @@
     {# ─── Barre de recherche ─────────────────────────── #}
     <div class="carte">
         <div class="carte-corps">
-            <form method="get" action="/manager/clients" class="formulaire-ligne">
+            <form method="get" action="/clients" class="formulaire-ligne">
                 <div class="recherche" style="flex: 1;">
                     <input type="text" name="q" value="{{ terme }}" 
                            placeholder="Rechercher par nom, prénom, téléphone ou email…">
                 </div>
                 <button type="submit" class="btn btn-primaire">Rechercher</button>
                 {% if terme %}
-                    <a href="/manager/clients" class="btn btn-secondaire">Réinitialiser</a>
+                    <a href="/clients" class="btn btn-secondaire">Réinitialiser</a>
                 {% endif %}
             </form>
         </div>
@@ -72,7 +72,7 @@
     {% if pages > 1 %}
         <div class="pagination">
             {% if page > 1 %}
-                <a href="/manager/clients?q={{ terme|url_encode }}&page={{ page - 1 }}" class="btn btn-secondaire">← Précédent</a>
+                <a href="/clients?q={{ terme|url_encode }}&page={{ page - 1 }}" class="btn btn-secondaire">← Précédent</a>
             {% else %}
                 <span class="btn btn-secondaire" style="opacity: 0.5; pointer-events: none;">← Précédent</span>
             {% endif %}
@@ -80,7 +80,7 @@
             <span class="discret">Page {{ page }} sur {{ pages }}</span>
 
             {% if page < pages %}
-                <a href="/manager/clients?q={{ terme|url_encode }}&page={{ page + 1 }}" class="btn btn-secondaire">Suivant →</a>
+                <a href="/clients?q={{ terme|url_encode }}&page={{ page + 1 }}" class="btn btn-secondaire">Suivant →</a>
             {% else %}
                 <span class="btn btn-secondaire" style="opacity: 0.5; pointer-events: none;">Suivant →</span>
             {% endif %}
@@ -212,7 +212,7 @@
         const formData = new FormData(form);
 
         try {
-            const res = await fetch('/manager/clients', {
+            const res = await fetch('/clients', {
                 method: 'POST',
                 body: formData,
                 headers: {

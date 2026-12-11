@@ -28,15 +28,14 @@ class ClientModel
         }
 
         $stmt = Flight::db()->prepare(
-            'INSERT INTO clients (nom, prenom, telephone, email, mdp)
-         VALUES (:nom, :prenom, :tel, :email, :mdp)'
+            'INSERT INTO clients (nom, prenom, telephone, email)
+         VALUES (:nom, :prenom, :tel, :email)'
         );
         $stmt->execute([
             ':nom'    => $nom,
             ':prenom' => isset($data['prenom'])    ? trim((string) $data['prenom']) : null,
             ':tel'    => $data['telephone'] ?? null,
             ':email'  => $data['email']     ?? null,
-            ':mdp'    => $data['mdp']       ?? null,
         ]);
         return (int) Flight::db()->lastInsertId();
     }

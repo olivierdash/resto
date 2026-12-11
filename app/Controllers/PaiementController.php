@@ -29,6 +29,7 @@ class PaiementController extends Controller
         $data       = Flight::request()->data;
         $idCommande = (int) ($data['idCommande'] ?? 0);
         $idMode     = (int) ($data['idModePaiement'] ?? 0);
+        $idClient   = (int) ($data['idClient'] ?? 0);
 
         if ($idCommande <= 0 || $idMode <= 0 || !PaiementModel::findModeById($idMode)) {
             $this->flash('erreur', 'Données de paiement invalides.');
@@ -63,6 +64,10 @@ class PaiementController extends Controller
         $db = Flight::db();
         try {
             $db->beginTransaction();
+
+            if ($idClient > 0) {
+                CommandeModel::associerClient($idCommande, $idClient);
+            }
 
             PaiementModel::enregistrer($idCommande, $idMode, $total);
 

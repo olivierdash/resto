@@ -45,26 +45,33 @@
         </div>
     </div>
 
-    <div class="barre">
-        <form method="post" action="/commande/enregistrer" class="formulaire-ligne"
-              onsubmit="return confirm('Enregistrer la commande ?');">
-            <label>
-                Table
-                <select name="idTable" required>
-                    <option value="">— Choisir —</option>
-                    {% for table in tables %}
-                    <option value="{{ table.id }}">N° {{ table.numeroTable }}</option>
-                    {% endfor %}
-                </select>
-            </label>
+    <div class="carte">
+        <div class="carte-corps">
+            <form method="post" action="/commande/enregistrer" class="formulaire" id="form-enregistrer-commande">
+                <div class="grille">
+                    <label>
+                        Table
+                        <select name="idTable" required>
+                            <option value="">— Choisir —</option>
+                            {% for table in tables %}
+                            <option value="{{ table.id }}">N° {{ table.numeroTable }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
 
-            <button type="submit" class="btn btn-primaire">Enregistrer</button>
-        </form>
+                    {% include 'partials/client_picker.twig' with { input_name: 'idClient', label: 'Client (optionnel)' } %}
+                </div>
 
-        <form method="post" action="/commande/vider"
-              onsubmit="return confirm('Vider la commande ?');">
-            <button type="submit" class="btn btn-danger">Vider</button>
-        </form>
+                <div class="barre">
+                    <button type="submit" class="btn btn-primaire">Enregistrer</button>
+                </div>
+            </form>
+
+            <form method="post" action="/commande/vider"
+                  onsubmit="return confirm('Vider la commande ?');" style="margin-top:.75rem;">
+                <button type="submit" class="btn btn-danger">Vider</button>
+            </form>
+        </div>
     </div>
 
     <script>
@@ -132,6 +139,14 @@
                     }
                 });
             });
+            const formEnregistrer = document.getElementById('form-enregistrer-commande');
+            if (formEnregistrer) {
+                formEnregistrer.addEventListener('submit', (e) => {
+                    if (!confirm('Enregistrer la commande ?')) {
+                        e.preventDefault();
+                    }
+                });
+            }
         })();
     </script>
 {% endblock %}

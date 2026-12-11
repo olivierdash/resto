@@ -43,28 +43,52 @@ class ClientController extends Controller
         $prenom    = trim((string) ($data['prenom'] ?? ''));
         $telephone = trim((string) ($data['telephone'] ?? ''));
         $email     = trim((string) ($data['email'] ?? ''));
-        $mdp = trim((string) ($data['mdp'] ?? ''));
+
+        $wantsJson = str_contains((string) (Flight::request()->getHeader('Accept') ?? ''), 'application/json')
+            || Flight::request()->ajax;
 
         if ($nom === '') {
-            Flight::json(['erreur' => 'Le nom est obligatoire.'], 400);
+            if ($wantsJson) {
+                Flight::json(['erreur' => 'Le nom est obligatoire.'], 400);
+            } else {
+                $this->redirect('/inscription', ['erreur' => 'Le nom est obligatoire.']);
+            }
             return;
         }
 
         try {
             $id = ClientModel::creer([
                 'nom'       => $nom,
-                'prenom'    => $prenom,
-                'telephone' => $telephone,
-                'email'     => $email,
-                'mdp'       => password_hash($mdp, PASSWORD_DEFAULT),
+                'prenom'    => $prenom !== '' ? $prenom : null,
+                'telephone' => $telephone !== '' ? $telephone : null,
+                'email'     => $email !== '' ? $email : null
             ]);
+
+            if ($wantsJson) {
+                Flight::json([
+                    'ok' => true,
+                    'data' => [
+                        'id'        => (int) $id,
+                        'nom'       => $nom,
+                        'prenom'    => $prenom !== '' ? $prenom : null,
+                        'telephone' => $telephone !== '' ? $telephone : null,
+                        'email'     => $email !== '' ? $email : null,
+                        'label'     => trim($prenom . ' ' . $nom),
+                    ],
+                ], 201);
+                return;
+            }
+
             Flight::session()->set('id',   (int) $id);
             Flight::session()->set('nom',  $prenom . ' ' . $nom);
-
             $this->redirect('/', ['succes' => "Votre compte a été créé avec succès."]);
         } catch (\Throwable $e) {
             error_log('Erreur création client : ' . $e->getMessage());
-            Flight::json(['erreur' => 'Impossible de créer le client.'], 500);
+            if ($wantsJson) {
+                Flight::json(['erreur' => 'Impossible de créer le client.'], 500);
+            } else {
+                $this->redirect('/inscription', ['erreur' => 'Impossible de créer le client.']);
+            }
         }
     }
 }
