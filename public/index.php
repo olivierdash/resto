@@ -2,6 +2,7 @@
 require __DIR__ . '/../vendor/autoload.php';
 ini_set('display_errors', '1');
 error_reporting(E_ALL);
+
 use flight\Session;
 use App\Controllers\Api\CartApiController;
 use App\Controllers\Api\CommandeSearchApiController;
@@ -12,6 +13,7 @@ use App\Controllers\PaiementController;
 use App\Controllers\PlatsController;
 use App\Controllers\StatistiqueController;
 use App\Controllers\UtilisateurController;
+use App\Controllers\AdminController;
 use App\Models\UtilisateurModel;
 use App\Middleware\RoleMiddleware;
 
@@ -32,17 +34,11 @@ Flight::register('session', Session::class);
 
 $mwManager = new RoleMiddleware(UtilisateurModel::ROLE_MANAGER);
 $mwStaff   = new RoleMiddleware(
-    UtilisateurModel::ROLE_EMPLOYE,
-    UtilisateurModel::ROLE_MANAGER
+    UtilisateurModel::ROLE_EMPLOYE
 );
+$mwAdmin   = new RoleMiddleware(UtilisateurModel::ROLE_ADMIN);
 
 // ─── Routes publiques ───────────────────────────────────────────
-Flight::route('GET /', [PlatsController::class, 'index']);
-
-Flight::group('/commande', function () {
-    Flight::route('GET /',       [CommandeController::class, 'index']);
-    Flight::route('POST /vider', [CommandeController::class, 'vider']);
-});
 
 Flight::group('/inscription', function () {
     Flight::route('GET /',  [UtilisateurController::class, 'inscription']);
@@ -55,6 +51,15 @@ Flight::group('/connexion', function () {
 });
 
 Flight::route('POST /deconnexion', [UtilisateurController::class, 'deconnecter']);
+
+// ─── Routes Admin ───────────────────────────────────────────────
+Flight::group('/admin', function () {
+    Flight::route('GET /', [AdminController::class, 'dashboard']);
+    Flight::route('POST /utilisateurs', [AdminController::class, 'creerUtilisateur']);
+    Flight::route('PATCH /utilisateurs', [AdminController::class, 'toggleUtilisateur']);
+    // Fallback HTML (les formulaires HTML ne supportent que GET/POST)
+    Flight::route('POST /utilisateurs/toggle', [AdminController::class, 'toggleUtilisateur']);
+}, [$mwAdmin]);
 
 Flight::group('/api/panier', function () {
     Flight::route('GET /',             [CartApiController::class, 'show']);
@@ -74,7 +79,7 @@ Flight::group('', function () {
         Flight::route('GET /catalogue',            [PlatsController::class, 'catalogue']);
         Flight::route('POST /plats/ajouter',       [PlatsController::class, 'ajouter']);
         Flight::route('POST /plats/@id/toggle',    [PlatsController::class, 'toggle']);
-        
+
         Flight::route('GET /', function () {
             Flight::redirect('/manager/dashboard');
         });
@@ -83,6 +88,12 @@ Flight::group('', function () {
 
 // ─── Routes Employé + Manager (staff) ───────────────────────────
 Flight::group('', function () {
+    Flight::route('GET /', [PlatsController::class, 'index']);
+
+    Flight::group('/commande', function () {
+        Flight::route('GET /',       [CommandeController::class, 'index']);
+        Flight::route('POST /vider', [CommandeController::class, 'vider']);
+    });
     Flight::route('GET /employe',               [PlatsController::class, 'index']);
     Flight::route('POST /commande/enregistrer', [CommandeController::class, 'enregistrer']);
 
