@@ -36,8 +36,39 @@ class PlatsController extends Controller
             'succes'            => $flash['succes'],
             'peutAjouter'       => $user !== null
                 && $user['role'] == UtilisateurModel::ROLE_MANAGER,
+            'peutGerer'         => $user !== null && in_array((int) $user['role'], [UtilisateurModel::ROLE_MANAGER], true),
             'connecte'          => $user !== null,
             'quantites'         => $quantites,
+        ]);
+    }
+
+    public function show($id): void
+    {
+        $id = (int) $id;
+        $flash = $this->consumeFlash();
+        $user  = $this->currentUser();
+        $plat  = PlatModel::find($id);
+
+        if ($plat === null) {
+            Flight::response()->status(404);
+            $this->render('error.twig', [
+                'titre'   => 'Plat introuvable',
+                'code'    => 404,
+                'message' => "Le plat demandé n'existe pas.",
+            ]);
+            return;
+        }
+
+        $plat['prix_fmt'] = $plat['prix'] !== null ? Format::formatPrice((int) $plat['prix']) : '—';
+        $estManager = $user !== null && (int) $user['role'] === UtilisateurModel::ROLE_MANAGER;
+
+        $this->render('plats/detail.twig', [
+            'titre'      => $plat['libelle'],
+            'plat'       => $plat,
+            'categories' => $estManager ? CategoryModel::all() : [],
+            'peutModifier' => $estManager,
+            'erreur'     => $flash['erreur'],
+            'succes'     => $flash['succes'],
         ]);
     }
 
@@ -49,18 +80,14 @@ class PlatsController extends Controller
         $idCategorie = (int) ($data['idCategorie'] ?? 0);
         $prix        = (int) ($data['prix'] ?? 0);
 
-        if ($libelle === '' || $idCategorie <= 0 || $prix <= 0) {
-            $this->flash('erreur', 'Libellé, catégorie et prix obligatoires.');
-            $this->redirect('/manager/catalogue');
-            return;
-        }
-
         try {
             PlatModel::create($libelle, $idCategorie, $prix);
             $this->flash('succes', "Plat « {$libelle} » ajouté.");
+        } catch (\InvalidArgumentException $e) {
+            $this->flash('erreur', $e->getMessage());
         } catch (\PDOException $e) {
             error_log('Ajout plat : ' . $e->getMessage());
-            $this->flash('erreur', "Impossible d'ajouter « {$libelle} » (doublon ou catégorie invalide).");
+            $this->flash('erreur', "Impossible d'ajouter le plat.");
         }
         $this->redirect('/manager/catalogue');
     }
@@ -106,10 +133,13 @@ class PlatsController extends Controller
     {
         $data = Flight::request()->data;
         $id   = (int) ($data['id'] ?? 0);
+        $redirect = trim((string) ($data['redirect'] ?? ''));
+
+        $cible = $redirect !== '' ? $redirect : '/plats/modifier?id=' . $id;
 
         if ($id <= 0) {
             $this->flash('erreur', 'Plat invalide.');
-            $this->redirect('/plats/modifier');
+            $this->redirect($redirect !== '' ? $redirect : '/plats/modifier');
             return;
         }
 
@@ -125,10 +155,10 @@ class PlatsController extends Controller
             $this->flash('erreur', $e->getMessage());
         } catch (\PDOException $e) {
             error_log('Modification plat #' . $id . ' : ' . $e->getMessage());
-            $this->flash('erreur', 'Impossible de modifier le plat (doublon ou catégorie invalide).');
+            $this->flash('erreur', 'Impossible de modifier le plat.');
         }
 
-        $this->redirect('/plats/modifier?id=' . $id);
+        $this->redirect($cible);
     }
 
     /**

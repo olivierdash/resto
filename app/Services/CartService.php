@@ -73,9 +73,15 @@ class CartService
         $lignes  = [];
         $totalPx = 0;
 
+        $dirty = false;
         foreach ($cart as $idPlat => $quantite) {
             $plat = $plats[$idPlat] ?? null;
-            if ($plat === null) continue;
+            // Plat supprimé/inexistant ou désactivé : on le retire du panier.
+            if ($plat === null || (int) ($plat['desactiver'] ?? 0) === 1) {
+                unset($cart[$idPlat]);
+                $dirty = true;
+                continue;
+            }
 
             $prix      = $plat['prix'] !== null ? (int) $plat['prix'] : null;
             $sousTotal = $prix !== null ? $prix * $quantite : 0;
@@ -88,6 +94,10 @@ class CartService
                 'prix'       => $prix,
                 'sous_total' => $sousTotal,
             ];
+        }
+
+        if ($dirty) {
+            $this->save($cart);
         }
 
         return [

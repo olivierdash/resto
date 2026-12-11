@@ -1,0 +1,69 @@
+{% extends 'base.twig' %}
+
+{% block title %}{{ titre }} — Le Comptoir{% endblock %}
+
+{% block body %}
+<div class="pile">
+    <div class="barre">
+        <h1>Détail du plat</h1>
+        <a href="/" class="lien">← Retour à la carte</a>
+    </div>
+
+    <section class="carte">
+        <h2 class="carte-entete">{{ plat.libelle }}</h2>
+        <div class="carte-corps pile" style="gap: .75rem;">
+            <p><strong>Catégorie :</strong> {{ plat.categorie_libelle }}</p>
+            <p><strong>Prix :</strong> <span class="montant">{{ plat.prix_fmt }}</span></p>
+            <p>
+                <strong>Disponibilité :</strong>
+                {% if plat.desactiver %}
+                    <span class="badge" style="background:#fdeaea;color:#a12626;">Indisponible</span>
+                {% else %}
+                    <span class="badge badge-succes">Disponible</span>
+                {% endif %}
+            </p>
+        </div>
+    </section>
+
+    {% if peutModifier %}
+    <section class="carte">
+        <h2 class="carte-entete">Modifier le plat (manager)</h2>
+        <form method="post" action="/plats/modifier" autocomplete="off" class="formulaire carte-corps">
+            <input type="hidden" name="id" value="{{ plat.id }}">
+            <input type="hidden" name="redirect" value="/plats/{{ plat.id }}">
+
+            <label>
+                Nom du plat
+                <input type="text" name="libelle" required maxlength="255" value="{{ plat.libelle }}">
+            </label>
+
+            <label>
+                Catégorie
+                <select name="idCategorie" required>
+                    {% for cat in categories %}
+                        <option value="{{ cat.id }}" {{ cat.id == plat.idCategorie ? 'selected' : '' }}>
+                            {{ cat.libelle }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </label>
+
+            <label>
+                Prix (Ar)
+                <input type="number" name="prix" required min="1" step="1" value="{{ plat.prix ?? 0 }}">
+            </label>
+
+            <label class="case">
+                <input type="checkbox" name="desactiver" value="1" {{ plat.desactiver ? 'checked' : '' }}>
+                Désactiver ce plat (le rendre indisponible)
+            </label>
+
+            <div class="formulaire-ligne">
+                <button type="submit" class="btn btn-primaire">Enregistrer les modifications</button>
+                <a href="/manager/catalogue" class="btn btn-secondaire">Catalogue</a>
+            </div>
+        </form>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}

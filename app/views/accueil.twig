@@ -40,9 +40,11 @@
                 {% for plat in categorie.plats %}
                 <li>
                     <span class="liste-libelle">
-                        {{ plat.libelle }}
+                        <a class="lien" href="/plats/{{ plat.id }}">{{ plat.libelle }}</a>
                         {% if plat.desactiver %}
-                        <span class="badge">désactivé</span>
+                        <span class="badge" style="background:#fdeaea;color:#a12626;">Indisponible</span>
+                        {% else %}
+                        <span class="badge badge-succes">Disponible</span>
                         {% endif %}
                     </span>
 

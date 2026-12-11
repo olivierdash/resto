@@ -32,6 +32,16 @@
     {% if plat %}
     <section class="carte">
         <h2 class="carte-entete">Modifier « {{ plat.libelle }} »</h2>
+        <div class="carte-corps" style="padding-bottom:0;">
+            <p>
+                <strong>Disponibilité :</strong>
+                {% if plat.desactiver %}
+                    <span class="badge" style="background:#fdeaea;color:#a12626;">Indisponible</span>
+                {% else %}
+                    <span class="badge badge-succes">Disponible</span>
+                {% endif %}
+            </p>
+        </div>
         <form method="post" action="/plats/modifier" autocomplete="off" class="formulaire carte-corps">
             <input type="hidden" name="id" value="{{ plat.id }}">
 

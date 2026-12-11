@@ -37,20 +37,25 @@
             <tbody>
                 {% for plat in cat.plats %}
                 <tr>
-                    <td>{{ plat.libelle }}</td>
+                    <td>
+                        <a class="lien" href="/plats/{{ plat.id }}">{{ plat.libelle }}</a>
+                    </td>
                     <td>
                         {% if plat.desactiver %}
-                        <span class="badge">Désactivé</span>
+                        <span class="badge" style="background:#fdeaea;color:#a12626;">Indisponible</span>
                         {% else %}
-                        <span class="badge badge-succes">Actif</span>
+                        <span class="badge badge-succes">Disponible</span>
                         {% endif %}
                     </td>
                     <td class="texte-droite">
-                        <form method="POST" action="/manager/plats/{{ plat.id }}/toggle">
-                            <button type="submit" class="btn btn-petit {{ plat.desactiver ? 'btn-secondaire' : 'btn-danger' }}">
-                                {% if plat.desactiver %}Activer{% else %}Désactiver{% endif %}
-                            </button>
-                        </form>
+                        <div style="display:flex; gap:.5rem; justify-content:flex-end;">
+                            <a class="btn btn-petit btn-secondaire" href="/plats/{{ plat.id }}">Voir </a>
+                            <form method="POST" action="/manager/plats/{{ plat.id }}/toggle">
+                                <button type="submit" class="btn btn-petit {{ plat.desactiver ? 'btn-secondaire' : 'btn-danger' }}">
+                                    {% if plat.desactiver %}Activer{% else %}Désactiver{% endif %}
+                                </button>
+                            </form>
+                        </div>
                     </td>
                 </tr>
                 {% endfor %}

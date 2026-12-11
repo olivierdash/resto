@@ -67,19 +67,47 @@ class PlatModel
         return $stmt->fetch() ?: null;
     }
 
+    public static function existsByLibelle(string $libelle, ?int $excludeId = null): bool
+    {
+        $sql = 'SELECT 1 FROM plats WHERE LOWER(libelle) = LOWER(:libelle)';
+        $params = [':libelle' => $libelle];
+        if ($excludeId !== null) {
+            $sql .= ' AND id <> :id';
+            $params[':id'] = $excludeId;
+        }
+        $stmt = Flight::db()->prepare($sql);
+        $stmt->execute($params);
+        return (bool) $stmt->fetchColumn();
+    }
+
     /**
      * Crée un plat et retourne son id.
-     * @throws \PDOException si le libellé existe déjà ou si la catégorie n'existe pas.
+     * @throws \InvalidArgumentException si les données métier sont invalides.
+     * @throws \PDOException en cas d'erreur SQL inattendue.
      */
     public static function create(string $libelle, int $idCategorie, int $prix, bool $desactiver = false): int
     {
+        $libelle = trim($libelle);
+        if ($libelle === '') {
+            throw new \InvalidArgumentException('Le libellé du plat est obligatoire.');
+        }
+        if ($prix <= 0) {
+            throw new \InvalidArgumentException('Le prix du plat doit être strictement supérieur à 0.');
+        }
+        if ($idCategorie <= 0 || CategoryModel::find($idCategorie) === null) {
+            throw new \InvalidArgumentException('La catégorie sélectionnée est invalide.');
+        }
+        if (self::existsByLibelle($libelle)) {
+            throw new \InvalidArgumentException("Le nom de plat « {$libelle} » est déjà utilisé.");
+        }
+
         $sql = 'INSERT INTO plats (libelle, idCategorie, prix, desactiver)
                 VALUES (:libelle, :idCategorie, :prix, :desactiver)';
         $stmt = Flight::db()->prepare($sql);
         $stmt->execute([
             ':libelle'     => $libelle,
             ':idCategorie' => $idCategorie,
-            ':prix'          => $prix,
+            ':prix'        => $prix,
             ':desactiver'  => $desactiver ? 1 : 0,
         ]);
         return (int) Flight::db()->lastInsertId();
@@ -102,16 +130,32 @@ class PlatModel
      */
     public static function update(int $id, array $data): bool
     {
+        $existant = self::find($id);
+        if ($existant === null) {
+            throw new \InvalidArgumentException('Plat introuvable.');
+        }
+
         $fields = [];
         $params = [':id' => $id];
 
         if (array_key_exists('libelle', $data)) {
+            $libelle = trim((string) $data['libelle']);
+            if ($libelle === '') {
+                throw new \InvalidArgumentException('Le libellé du plat est obligatoire.');
+            }
+            if (self::existsByLibelle($libelle, $id)) {
+                throw new \InvalidArgumentException("Le nom de plat « {$libelle} » est déjà utilisé.");
+            }
             $fields[] = 'libelle = :libelle';
-            $params[':libelle'] = $data['libelle'];
+            $params[':libelle'] = $libelle;
         }
         if (array_key_exists('idCategorie', $data)) {
+            $idCategorie = (int) $data['idCategorie'];
+            if ($idCategorie <= 0 || CategoryModel::find($idCategorie) === null) {
+                throw new \InvalidArgumentException('La catégorie sélectionnée est invalide.');
+            }
             $fields[] = 'idCategorie = :idCategorie';
-            $params[':idCategorie'] = $data['idCategorie'];
+            $params[':idCategorie'] = $idCategorie;
         }
         if (array_key_exists('desactiver', $data)) {
             $fields[] = 'desactiver = :desactiver';
@@ -120,7 +164,7 @@ class PlatModel
         if (array_key_exists('prix', $data)) {
             $prix = (int) $data['prix'];
             if ($prix <= 0) {
-                throw new \InvalidArgumentException('Le prix doit être strictement positif.');
+                throw new \InvalidArgumentException('Le prix du plat doit être strictement supérieur à 0.');
             }
             $fields[] = 'prix = :prix';
             $params[':prix'] = $prix;
