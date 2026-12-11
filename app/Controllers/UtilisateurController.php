@@ -60,32 +60,62 @@ class UtilisateurController extends Controller
     public function connecter(): void
     {
         $request = Flight::request()->data;
-        $email   = $request['email'] ?? '';
-        $mdp     = $request['mdp']   ?? '';
+        $email   = trim((string) ($request['email'] ?? ''));
+        $mdp     = (string) ($request['mdp'] ?? '');
 
-        // 1. Vérifier si trop de tentatives
+        $erreurs = [];
+        if ($email === '') {
+            $erreurs['email'] = "L'email est obligatoire.";
+        } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $erreurs['email'] = "Le format de l'email est invalide.";
+        }
+
+        if ($mdp === '') {
+            $erreurs['mdp'] = 'Le mot de passe est obligatoire.';
+        }
+
+        if (!empty($erreurs)) {
+            $this->render('utilisateur/sign-in.twig', [
+                'erreurs' => $erreurs,
+                'old'     => ['email' => $email],
+            ]);
+            return;
+        }
+
+        // Limite de tentatives
         if (UtilisateurModel::compterEchecsRecents($email) >= 5) {
             $this->render('utilisateur/sign-in.twig', [
-                'erreur' => 'Trop de tentatives. Veuillez réessayer dans 10 minutes.',
+                'erreurs' => ['global' => 'Trop de tentatives. Veuillez réessayer dans 10 minutes.'],
+                'old'     => ['email' => $email],
             ]);
             return;
         }
 
-        $utilisateur = UtilisateurModel::verifier($email, $mdp);
+        $utilisateur = UtilisateurModel::findByEmail($email);
 
+        // Cas 2 : email inconnu
         if ($utilisateur === null) {
-            // 2. Enregistrer l'échec
-            UtilisateurModel::enregistrerEchec($email);
-            
             $this->render('utilisateur/sign-in.twig', [
-                'erreur' => 'Email ou mot de passe incorrect',
-                'succes' => null,
+                'erreurs' => ['email' => 'Compte introuvable.'],
+                'old'     => ['email' => $email],
             ]);
             return;
         }
 
-        // 3. Succès : effacer les échecs et connecter
+        // Cas 1 : email connu mais mot de passe faux
+        if (!password_verify($mdp, $utilisateur['mdp'])) {
+            UtilisateurModel::enregistrerEchec($email);
+
+            $this->render('utilisateur/sign-in.twig', [
+                'erreurs' => ['mdp' => 'Mot de passe erroné.'],
+                'old'     => ['email' => $email],
+            ]);
+            return;
+        }
+
+        // Succès
         UtilisateurModel::effacerEchecs($email);
+        unset($utilisateur['mdp']);
 
         Flight::session()->regenerate();
         Flight::session()->set('id',   (int) $utilisateur['id']);
