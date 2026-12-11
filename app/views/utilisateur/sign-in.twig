@@ -5,21 +5,31 @@
 
         <section class="carte">
             <h1 class="carte-entete">Connexion</h1>
-            <form action="/connexion" method="post" class="formulaire carte-corps">
+            <form action="/connexion" method="post" class="formulaire carte-corps" novalidate>
+                {% if erreurs.global is defined %}
+                    <div class="alerte erreur">{{ erreurs.global }}</div>
+                {% endif %}
+
                 <label>
                     Email
-                    <input type="email" name="email" placeholder="Entrez votre email" required>
+                    <input type="email" name="email" placeholder="Entrez votre email"
+                           value="{{ old.email|default('') }}" required
+                           class="{{ erreurs.email is defined ? 'champ-invalide' : '' }}">
+                    {% if erreurs.email is defined %}
+                        <span class="erreur-champ">{{ erreurs.email }}</span>
+                    {% endif %}
                 </label>
 
                 <label>
                     Mot de passe
-                    <input type="password" name="mdp" placeholder="Mot de passe" required>
+                    <input type="password" name="mdp" placeholder="Mot de passe" required
+                           class="{{ erreurs.mdp is defined ? 'champ-invalide' : '' }}">
+                    {% if erreurs.mdp is defined %}
+                        <span class="erreur-champ">{{ erreurs.mdp }}</span>
+                    {% endif %}
                 </label>
 
                 <button type="submit" class="btn btn-primaire">Se connecter</button>
-                <p class="discret">
-                    Pas encore de compte ? <a href="/inscription">S'inscrire</a>
-                </p>
             </form>
         </section>
     </div>

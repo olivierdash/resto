@@ -25,7 +25,7 @@ class UtilisateurModel
         return (int) $db->lastInsertId();
     }
 
-    public static function verifier(string $email, string $mdp): ?array
+    public static function findByEmail(string $email): ?array
     {
         $db = \Flight::db();
 
@@ -34,6 +34,13 @@ class UtilisateurModel
         );
         $stmt->execute([$email]);
         $utilisateur = $stmt->fetch();
+
+        return $utilisateur ?: null;
+    }
+
+    public static function verifier(string $email, string $mdp): ?array
+    {
+        $utilisateur = self::findByEmail($email);
 
         // Email inconnu OU mauvais mot de passe : même réponse (null)
         if (!$utilisateur || !password_verify($mdp, $utilisateur['mdp'])) {
