@@ -46,11 +46,18 @@ class CommandeController extends Controller
             return;
         }
 
-        $idTable = (int) (Flight::request()->data['idTable'] ?? 0);
-        $cart    = new CartService();
+        $data     = Flight::request()->data;
+        $idTable  = (int) ($data['idTable'] ?? 0);
+        $idClient = (int) ($data['idClient'] ?? 0);
+        $cart     = new CartService();
 
         try {
-            new CommandeService()->creer($cart->raw(), $user['id'], $idTable);
+            new CommandeService()->creer(
+                $cart->raw(),
+                $user['id'],
+                $idTable,
+                $idClient > 0 ? $idClient : null
+            );
             $cart->clear();
             $this->flash('succes', "Commande enregistrée ");
             $this->redirect('/');

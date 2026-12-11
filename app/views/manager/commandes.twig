@@ -3,7 +3,7 @@
 {% block body %}
     <h1>Liste détaillée des commandes</h1>
 
-    <form method="GET" action="/manager/commandes" class="carte carte-corps formulaire-ligne">
+    <form method="GET" action="/commandes" class="carte carte-corps formulaire-ligne">
         <input type="date" name="date_debut" value="{{ date_debut }}">
         <input type="date" name="date_fin" value="{{ date_fin }}">
         <select name="statut">

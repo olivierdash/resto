@@ -99,6 +99,7 @@ class CommandeSearchApiController extends ApiController
             'numeroTable'    => (int) $cmd['numeroTable'],
             'client'         => $cmd['client_nom'] !== null
                 ? [
+                    'id'        => isset($cmd['idClient']) ? (int) $cmd['idClient'] : null,
                     'nom'       => $cmd['client_nom'],
                     'prenom'    => $cmd['client_prenom'],
                     'telephone' => $cmd['client_telephone'],

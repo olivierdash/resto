@@ -7,6 +7,6 @@ class Format
 {
     public static function formatPrice(int $prix): string
     {
-        return number_format($prix, 0, ',', ' ');
+        return number_format($prix, 0, '', ' ');
     }
 }

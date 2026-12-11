@@ -109,6 +109,17 @@ class CommandeModel
         return $stmt->execute([':idStatut' => $idStatut, ':id' => $idCommande]);
     }
 
+    public static function associerClient(int $idCommande, ?int $idClient): bool
+    {
+        $stmt = Flight::db()->prepare(
+            'UPDATE commandes SET idClient = :idClient WHERE id = :id'
+        );
+        return $stmt->execute([
+            ':idClient' => $idClient,
+            ':id'       => $idCommande,
+        ]);
+    }
+
     public static function find(int $id): ?array
     {
         $stmt = Flight::db()->prepare('SELECT * FROM commandes WHERE id = :id');
