@@ -47,14 +47,14 @@
 
 ## 7. Front-end : Manager
 - [x] Tableau de bord avec indicateurs clés (CA, nb commandes, panier moyen) **(Olivier)**
-- [ ] Graphique d'évolution des ventes **(Olivier)**
+- [x] Graphique d'évolution des ventes **(Olivier)**
 - [x] Classement des plats / employés **(Olivier)**
 - [x] Sélecteur de période **(Olivier)**
 - [x] Tableau des commandes avec détail **(Olivier)**
 
 ## 8. Gestion du catalogue (minimum)
 - [x] CRUD des plats et catégories (accès manager) **(Olivier)**
-- [ ] Activer / désactiver un plat (indisponible) **(Olivier)**
+- [x] Activer / désactiver un plat (indisponible) **(Olivier)**
 
 ## 9. Tests et validation
 - [ ] Tester le flux complet : connexion → commande → paiement → apparition dans le tableau de bord **(Fana + Olivier)**

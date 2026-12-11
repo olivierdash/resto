@@ -1,0 +1,16 @@
+[Fri Dec 11 10:23:27 2026] PHP 8.3.6 Development Server (http://localhost:8080) started
+[Fri Dec 11 10:23:33 2026] 127.0.0.1:43336 Accepted
+[Fri Dec 11 10:23:34 2026] [32m127.0.0.1:43336 [200]: GET /manager/dashboard[0m
+[Fri Dec 11 10:23:34 2026] 127.0.0.1:43336 Closing
+[Fri Dec 11 10:23:34 2026] 127.0.0.1:43346 Accepted
+[Fri Dec 11 10:23:34 2026] [32m127.0.0.1:43346 [200]: GET /assets/js/chart.js[0m
+[Fri Dec 11 10:23:34 2026] 127.0.0.1:43346 Closing
+[Fri Dec 11 10:23:34 2026] 127.0.0.1:43350 Accepted
+[Fri Dec 11 10:23:34 2026] 127.0.0.1:43358 Accepted
+[Fri Dec 11 10:23:34 2026] [32m127.0.0.1:43350 [200]: GET /assets/css/tailwind.css[0m
+[Fri Dec 11 10:23:34 2026] 127.0.0.1:43370 Accepted
+[Fri Dec 11 10:23:34 2026] [32m127.0.0.1:43358 [200]: GET /assets/css/styles.css[0m
+[Fri Dec 11 10:23:34 2026] [32m127.0.0.1:43370 [200]: GET /assets/fonts/inter-latin-400-normal.woff2[0m
+[Fri Dec 11 10:23:34 2026] 127.0.0.1:43350 Closing
+[Fri Dec 11 10:23:34 2026] 127.0.0.1:43358 Closing
+[Fri Dec 11 10:23:34 2026] 127.0.0.1:43370 Closing

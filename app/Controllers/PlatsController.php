@@ -134,13 +134,17 @@ class PlatsController extends Controller
     /**
      * Active ou désactive un plat (Tâche 8)
      */
-    public function toggle(int $id): void
+    public function toggle($id): void
     {
+        $id = (int) $id;
+
         $plat = PlatModel::find($id);
         if ($plat) {
             $nouvelEtat = $plat['desactiver'] == 1 ? 0 : 1;
             PlatModel::update($id, ['desactiver' => $nouvelEtat]);
-            $this->flash('succes', "Statut du plat mis à jour.");
+            $this->flash('succes', 'Statut du plat mis à jour.');
+        } else {
+            $this->flash('erreur', "Plat introuvable (id={$id}).");
         }
 
         $this->redirect('/manager/catalogue');
