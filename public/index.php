@@ -1,6 +1,7 @@
 <?php
 require __DIR__ . '/../vendor/autoload.php';
-
+ini_set('display_errors', '1');
+error_reporting(E_ALL);
 use flight\Session;
 use App\Controllers\Api\CartApiController;
 use App\Controllers\Api\CommandeSearchApiController;
@@ -70,6 +71,9 @@ Flight::group('', function () {
     Flight::group('/manager', function () {
         Flight::route('GET /dashboard', [StatistiqueController::class, 'dashboard']);
         Flight::route('GET /commandes', [StatistiqueController::class, 'commandes']);
+        Flight::route('GET /catalogue',            [PlatsController::class, 'catalogue']);
+        Flight::route('POST /plats/ajouter',       [PlatsController::class, 'ajouter']);
+        Flight::route('POST /plats/@id/toggle',    [PlatsController::class, 'toggle']);
         Flight::route('GET /clients',  [ClientController::class, 'index']);
         Flight::route('POST /clients', [ClientController::class, 'creer']);
         Flight::route('GET /', function () {
