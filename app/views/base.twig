@@ -22,16 +22,14 @@
             </label>
 
             <ul class="navbar-liens">
+                    <li><a href="/">Menu</a></li>
                 {% if session.id %}
-                    {% if session.role == 0 %}
-                        <li><a href="/">Menu</a></li>
-                        <li><a href="/commande">Panier</a></li>
-                    {% endif %}
                     {% if session.role == 2 %}
                         <li><a href="/manager/dashboard">Tableau de bord</a></li>
                         <li><a href="/manager/catalogue">Catalogue</a></li>
                     {% endif %}
                     {% if session.role >= 1 %}
+                        <li><a href="/commande">Panier</a></li>
                         <li><a href="/manager/commandes">Commandes</a></li>
                         <li><a href="/manager/clients">Clients</a></li>
                         <li><a href="/caisse">Caisse</a></li>
