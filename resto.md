@@ -10,9 +10,9 @@
 
 ## 2. Conception de la base de données
 - [x] Modéliser les tables : `utilisateur` (rôle), `categorie`, `plat`, `commande`, `ligne_commande`, `paiement` **(Fana + Olivier)**
-- [ ] Prévoir les statuts de commande (cree, valide, annulée) **(Fana + Olivier)**
-- [ ] Stocker le prix du plat dans `historique_plat` (pour garder l'historique si le prix change) **(Fana + Olivier)**
-- [ ] Créer le script SQL de création des tables **(Fana)**
+- [x] Prévoir les statuts de commande (cree, valide, annulée) **(Fana + Olivier)**
+- [x] Stocker le prix du plat dans `historique_plat` (pour garder l'historique si le prix change) **(Fana + Olivier)**
+- [x] Créer le script SQL de création des tables **(Fana)**
 - [x] Créer un jeu de données de test (plats, employés, commandes sur plusieurs jours) **(Olivier)**
 
 ## 3. Authentification et rôles
@@ -42,7 +42,7 @@
 ## 6. Front-end : Employé
 - [x] Écran de prise de commande (catalogue + panier de la commande) **(Fana)**
 - [x] Écran récapitulatif et validation **(Fana)**
-- [ ] Écran d'encaissement **(Fana)**
+- [x] Écran d'encaissement **(Fana)**
 - [ ] Liste des commandes en cours **(Fana)**
 
 ## 7. Front-end : Manager
@@ -53,7 +53,7 @@
 - [x] Tableau des commandes avec détail **(Olivier)**
 
 ## 8. Gestion du catalogue (minimum)
-- [ ] CRUD des plats et catégories (accès manager) **(Olivier)**
+- [x] CRUD des plats et catégories (accès manager) **(Olivier)**
 - [ ] Activer / désactiver un plat (indisponible) **(Olivier)**
 
 ## 9. Tests et validation
