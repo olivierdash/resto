@@ -113,6 +113,14 @@ class UtilisateurController extends Controller
             return;
         }
 
+        if (!UtilisateurModel::estActif($utilisateur)) {
+            $this->render('utilisateur/sign-in.twig', [
+                'erreurs' => ['global' => "Ce compte est désactivé. Contactez l'administrateur."],
+                'old'     => ['email' => $email],
+            ]);
+            return;
+        }
+
         // Succès
         UtilisateurModel::effacerEchecs($email);
         unset($utilisateur['mdp']);
@@ -122,7 +130,9 @@ class UtilisateurController extends Controller
         Flight::session()->set('nom',  $utilisateur['prenom'] . ' ' . $utilisateur['nom']);
         Flight::session()->set('role', (int) $utilisateur['idRole']);
 
-        if ($utilisateur['idRole'] == UtilisateurModel::ROLE_MANAGER) {
+        if ((int) $utilisateur['idRole'] === UtilisateurModel::ROLE_ADMIN) {
+            $this->redirect('/admin');
+        } elseif ((int) $utilisateur['idRole'] === UtilisateurModel::ROLE_MANAGER) {
             $this->redirect('/manager');
         } else {
             $this->redirect('/employe');
