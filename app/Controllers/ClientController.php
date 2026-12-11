@@ -15,12 +15,16 @@ class ClientController extends Controller
         // Récupération des paramètres de l'URL
         $terme = trim((string) (Flight::request()->query['q'] ?? ''));
         $page  = max(1, (int) (Flight::request()->query['page'] ?? 1));
+        $sort  = (string) (Flight::request()->query['sort'] ?? 'nom');
+        $dir   = (string) (Flight::request()->query['dir'] ?? 'asc');
 
-        // Appel au modèle qui gère la recherche et la pagination en SQL
+        // Appel au modèle qui gère la recherche, le tri et la pagination en SQL
         $resultat = ClientModel::rechercher([
             'terme'  => $terme,
             'page'   => $page,
             'limite' => 15,
+            'sort'   => $sort,
+            'dir'    => $dir,
         ]);
 
         $this->render('manager/client.twig', [
@@ -30,6 +34,8 @@ class ClientController extends Controller
             'page'    => $resultat['page'],
             'pages'   => $resultat['pages'],
             'terme'   => $terme,
+            'sort'    => $resultat['sort'],
+            'dir'     => $resultat['dir'],
             'erreur'  => $flash['erreur'],
             'succes'  => $flash['succes'],
         ]);
