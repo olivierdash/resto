@@ -3,9 +3,8 @@
 {% block title %}{{ titre }} — Le Comptoir{% endblock %}
 
 {% block body %}
-<div class="pile">
+<div class="pile" id="clients-page">
 
-    {# ─── En-tête de page ────────────────────────────── #}
     <div class="barre">
         <h1>{{ titre }}</h1>
         <div class="ml-auto" style="display:flex; gap:1rem; align-items:center;">
@@ -16,37 +15,58 @@
         </div>
     </div>
 
-    {# ─── Barre de recherche ─────────────────────────── #}
     <div class="carte">
         <div class="carte-corps">
-            <form method="get" action="/clients" class="formulaire-ligne">
+            <form method="get" action="/clients" class="formulaire-ligne" id="form-filtres-clients">
                 <div class="recherche" style="flex: 1;">
-                    <input type="text" name="q" value="{{ terme }}" 
-                           placeholder="Rechercher par nom, prénom, téléphone ou email…">
+                    <input type="text" name="q" id="filtre-q" value="{{ terme }}"
+                           placeholder="Rechercher par id, nom, prénom, téléphone ou email…">
                 </div>
+                <input type="hidden" name="sort" id="filtre-sort" value="{{ sort }}">
+                <input type="hidden" name="dir" id="filtre-dir" value="{{ dir }}">
+                <input type="hidden" name="page" id="filtre-page" value="{{ page }}">
                 <button type="submit" class="btn btn-primaire">Rechercher</button>
-                {% if terme %}
-                    <a href="/clients" class="btn btn-secondaire">Réinitialiser</a>
-                {% endif %}
+                <button type="button" class="btn btn-secondaire" id="btn-reset-filtres">Réinitialiser</button>
             </form>
         </div>
     </div>
 
-    {# ─── Tableau des clients ────────────────────────── #}
     <div class="carte">
         <div class="defilement">
             <table class="tableau tableau-compact">
                 <thead>
                     <tr>
-                        <th>Nom</th>
-                        <th>Prénom</th>
-                        <th>Téléphone</th>
-                        <th>Email</th>
+                        {% set colonnes = {
+                            'id': 'ID',
+                            'nom': 'Nom',
+                            'prenom': 'Prénom',
+                            'telephone': 'Téléphone',
+                            'email': 'Email'
+                        } %}
+                        {% for cle, libelle in colonnes %}
+                            {% set estActif = (sort == cle) %}
+                            {% set prochaineDir = (estActif and dir == 'asc') ? 'desc' : 'asc' %}
+                            <th>
+                                <a class="lien-tri {{ estActif ? 'actif' : '' }}"
+                                   href="/clients?q={{ terme|url_encode }}&sort={{ cle }}&dir={{ prochaineDir }}&page=1"
+                                   data-sort="{{ cle }}" data-dir="{{ prochaineDir }}">
+                                    {{ libelle }}
+                                    <span class="tri-indicateur">
+                                        {% if estActif %}
+                                            {{ dir == 'asc' ? '▲' : '▼' }}
+                                        {% else %}
+                                            ⇅
+                                        {% endif %}
+                                    </span>
+                                </a>
+                            </th>
+                        {% endfor %}
                     </tr>
                 </thead>
                 <tbody>
                     {% for client in clients %}
                         <tr>
+                            <td class="discret">#{{ client.id }}</td>
                             <td class="fort">{{ client.nom }}</td>
                             <td>{{ client.prenom ?? '<span class="discret">—</span>'|raw }}</td>
                             <td>{{ client.telephone ?? '<span class="discret">—</span>'|raw }}</td>
@@ -54,7 +74,7 @@
                         </tr>
                     {% else %}
                         <tr>
-                            <td colspan="4" class="vide">
+                            <td colspan="5" class="vide">
                                 {% if terme %}
                                     Aucun client ne correspond à « {{ terme }} ».
                                 {% else %}
@@ -68,11 +88,11 @@
         </div>
     </div>
 
-    {# ─── Pagination ─────────────────────────────────── #}
     {% if pages > 1 %}
         <div class="pagination">
             {% if page > 1 %}
-                <a href="/clients?q={{ terme|url_encode }}&page={{ page - 1 }}" class="btn btn-secondaire">← Précédent</a>
+                <a href="/clients?q={{ terme|url_encode }}&sort={{ sort }}&dir={{ dir }}&page={{ page - 1 }}"
+                   class="btn btn-secondaire" data-page="{{ page - 1 }}">← Précédent</a>
             {% else %}
                 <span class="btn btn-secondaire" style="opacity: 0.5; pointer-events: none;">← Précédent</span>
             {% endif %}
@@ -80,7 +100,8 @@
             <span class="discret">Page {{ page }} sur {{ pages }}</span>
 
             {% if page < pages %}
-                <a href="/clients?q={{ terme|url_encode }}&page={{ page + 1 }}" class="btn btn-secondaire">Suivant →</a>
+                <a href="/clients?q={{ terme|url_encode }}&sort={{ sort }}&dir={{ dir }}&page={{ page + 1 }}"
+                   class="btn btn-secondaire" data-page="{{ page + 1 }}">Suivant →</a>
             {% else %}
                 <span class="btn btn-secondaire" style="opacity: 0.5; pointer-events: none;">Suivant →</span>
             {% endif %}
@@ -89,7 +110,6 @@
 
 </div>
 
-{# ─── Modal d'ajout de client ────────────────────────── #}
 <div id="modal-client" class="modal-overlay" style="display: none;">
     <div class="modal-contenu carte" style="width: 100%; max-width: 500px;">
         <div class="carte-entete">
@@ -158,77 +178,78 @@
         vertical-align: middle;
         margin-left: 0.5rem;
     }
-    @keyframes spin {
-        to { transform: rotate(360deg); }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .lien-tri {
+        color: inherit;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: .35rem;
+        white-space: nowrap;
     }
+    .lien-tri:hover { text-decoration: underline; }
+    .lien-tri.actif { color: #b04a1a; }
+    .tri-indicateur { font-size: .75rem; opacity: .8; }
 </style>
 {% endblock %}
 
 {% block scripts %}
 <script>
 (function() {
+    // Les filtres sont portés par l'URL (query string) : conservés au rechargement,
+    // réinitialisés quand on quitte la page puis revient via le menu (/clients).
+    const form = document.getElementById('form-filtres-clients');
+    const inputPage = document.getElementById('filtre-page');
+
+    // Nouvelle recherche => revenir en page 1 (conserver sort/dir via champs hidden).
+    form.addEventListener('submit', function () {
+        inputPage.value = '1';
+    });
+
+    // Réinitialiser = URL propre, sans filtres.
+    document.getElementById('btn-reset-filtres').addEventListener('click', function () {
+        window.location.href = '/clients';
+    });
+
+    // --- Modal ajout client (existant) ---
     const modal = document.getElementById('modal-client');
     const btnOuvrir = document.getElementById('btn-ouvrir-modal');
     const btnFermer = document.getElementById('fermer-modal');
     const btnAnnuler = document.getElementById('annuler-modal');
-    const form = document.getElementById('form-client');
+    const formClient = document.getElementById('form-client');
     const btnSubmit = document.getElementById('btn-submit-client');
     const texteBouton = btnSubmit.querySelector('.texte-bouton');
     const spinner = btnSubmit.querySelector('.spinner');
     const modalErreur = document.getElementById('modal-erreur');
 
-    // Ouvrir le modal
     btnOuvrir.addEventListener('click', () => {
-        form.reset();
+        formClient.reset();
         modalErreur.style.display = 'none';
         modal.style.display = 'flex';
-        form.querySelector('input[name="nom"]').focus();
+        formClient.querySelector('input[name="nom"]').focus();
     });
 
-    // Fermer le modal
-    const fermerModal = () => {
-        modal.style.display = 'none';
-    };
+    const fermerModal = () => { modal.style.display = 'none'; };
     btnFermer.addEventListener('click', fermerModal);
     btnAnnuler.addEventListener('click', fermerModal);
-    
-    // Fermer en cliquant sur l'overlay
-    modal.addEventListener('click', (e) => {
-        if (e.target === modal) {
-            fermerModal();
-        }
-    });
+    modal.addEventListener('click', (e) => { if (e.target === modal) fermerModal(); });
 
-    // Soumission AJAX
-    form.addEventListener('submit', async (e) => {
+    formClient.addEventListener('submit', async (e) => {
         e.preventDefault();
-        
-        // Réinitialiser l'état
         modalErreur.style.display = 'none';
         btnSubmit.disabled = true;
         texteBouton.textContent = 'Ajout en cours…';
         spinner.style.display = 'inline-block';
 
-        const formData = new FormData(form);
-
         try {
             const res = await fetch('/clients', {
                 method: 'POST',
-                body: formData,
-                headers: {
-                    'Accept': 'application/json'
-                }
+                body: new FormData(formClient),
+                headers: { 'Accept': 'application/json' }
             });
-
             const data = await res.json();
-
-            if (!res.ok) {
-                throw new Error(data.erreur || 'Erreur lors de la création du client.');
-            }
-
-            // Succès : on recharge la page pour voir le nouveau client
+            if (!res.ok) throw new Error(data.erreur || 'Erreur lors de la création du client.');
             window.location.reload();
-
         } catch (err) {
             modalErreur.textContent = err.message;
             modalErreur.style.display = 'block';

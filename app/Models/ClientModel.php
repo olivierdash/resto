@@ -41,10 +41,10 @@ class ClientModel
     }
 
     /**
-     * Recherche paginée de clients (filtrage et pagination gérés par SQLite).
-     * 
-     * @param array{terme?: string, page?: int, limite?: int} $filtres
-     * @return array{clients: array, total: int, page: int, pages: int}
+     * Recherche paginée de clients (filtrage, tri et pagination gérés par SQLite).
+     *
+     * @param array{terme?: string, page?: int, limite?: int, sort?: string, dir?: string} $filtres
+     * @return array{clients: array, total: int, page: int, pages: int, sort: string, dir: string}
      */
     public static function rechercher(array $filtres = []): array
     {
@@ -53,12 +53,30 @@ class ClientModel
         $limite = max(1, (int) ($filtres['limite']  ?? 15));
         $offset = ($page - 1) * $limite;
 
+        $colonnesTri = [
+            'id'        => 'id',
+            'nom'       => 'nom',
+            'prenom'    => 'prenom',
+            'telephone' => 'telephone',
+            'email'     => 'email',
+        ];
+        $sort = (string) ($filtres['sort'] ?? 'nom');
+        if (!isset($colonnesTri[$sort])) {
+            $sort = 'nom';
+        }
+        $dir = strtolower((string) ($filtres['dir'] ?? 'asc')) === 'desc' ? 'DESC' : 'ASC';
+
         $where  = 'WHERE 1=1';
         $params = [];
 
         if ($terme !== '') {
-            $where .= ' AND (nom LIKE :terme OR prenom LIKE :terme 
-                      OR telephone LIKE :terme OR email LIKE :terme)';
+            $where .= ' AND (
+                CAST(id AS TEXT) LIKE :terme
+                OR nom LIKE :terme
+                OR prenom LIKE :terme
+                OR telephone LIKE :terme
+                OR email LIKE :terme
+            )';
             $params[':terme'] = '%' . $terme . '%';
         }
 
@@ -68,15 +86,24 @@ class ClientModel
         $stmt->execute($params);
         $total = (int) $stmt->fetchColumn();
 
-        $pages = (int) ceil($total / $limite);
+        $pages = max(1, (int) ceil($total / $limite));
         // Si la page demandée est supérieure au nombre de pages (ex: après une recherche)
-        if ($page > $pages && $pages > 0) {
+        if ($page > $pages) {
             $page = $pages;
             $offset = ($page - 1) * $limite;
         }
 
-        // 2. Récupérer uniquement la page courante
-        $sql = "SELECT * FROM clients $where ORDER BY nom, prenom LIMIT :limite OFFSET :offset";
+        // 2. Récupérer uniquement la page courante (tri whiteliste)
+        $orderBy = $colonnesTri[$sort] . ' ' . $dir;
+        if ($sort !== 'nom') {
+            $orderBy .= ', nom ASC, prenom ASC';
+        } elseif ($dir === 'ASC') {
+            $orderBy .= ', prenom ASC';
+        } else {
+            $orderBy .= ', prenom DESC';
+        }
+
+        $sql = "SELECT * FROM clients $where ORDER BY $orderBy LIMIT :limite OFFSET :offset";
         $stmt = Flight::db()->prepare($sql);
 
         foreach ($params as $k => $v) {
@@ -91,6 +118,8 @@ class ClientModel
             'total'   => $total,
             'page'    => $page,
             'pages'   => $pages,
+            'sort'    => $sort,
+            'dir'     => strtolower($dir),
         ];
     }
 }
