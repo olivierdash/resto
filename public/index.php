@@ -36,6 +36,9 @@ $mwManager = new RoleMiddleware(UtilisateurModel::ROLE_MANAGER);
 $mwStaff   = new RoleMiddleware(
     UtilisateurModel::ROLE_EMPLOYE
 );
+$mwStaffs = new RoleMiddleware(
+    UtilisateurModel::ROLE_EMPLOYE, UtilisateurModel::ROLE_MANAGER
+);
 $mwAdmin   = new RoleMiddleware(UtilisateurModel::ROLE_ADMIN);
 
 // ─── Routes publiques ───────────────────────────────────────────
@@ -86,7 +89,7 @@ Flight::group('', function () {
     });
 }, [$mwManager]);
 
-// ─── Routes Employé + Manager (staff) ───────────────────────────
+// ─── Routes Employé (staff) ───────────────────────────
 Flight::group('', function () {
     Flight::route('GET /', [PlatsController::class, 'index']);
 
@@ -108,14 +111,15 @@ Flight::group('', function () {
     });
 
     Flight::route('GET /commandes', [StatistiqueController::class, 'commandes']);
-    Flight::route('GET /clients',  [ClientController::class, 'index']);
-    Flight::route('POST /clients', [ClientController::class, 'creer']);
+}, [$mwStaff]);
 
+Flight::group('', function(){   
+    Flight::route('GET /clients',  [ClientController::class, 'index']);
     Flight::group('/api/clients', function () {
         Flight::route('GET /recherche', [ClientApiController::class, 'rechercher']);
         Flight::route('POST /',         [ClientController::class, 'creer']);
     });
-}, [$mwStaff]);
+},[$mwStaffs]);
 
 // ─── Hook : injecter la session dans Twig (AVANT start) ─────────
 Flight::before('start', function () {
