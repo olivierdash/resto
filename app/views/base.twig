@@ -42,7 +42,7 @@
                     <li>
                         <form method="post" action="/deconnexion" class="inline">
                             <button type="submit" class="navbar-deconnexion">
-                                Déconnexion ({{ session.nom }})
+                                Déconnexion 
                             </button>
                         </form>
                     </li>
@@ -55,6 +55,7 @@
 
     {# ============ ZONE DE CONTENU ============ #}
     <main class="contenu-principal">
+        {% block breadcrumb %}{% endblock %}
         {% if succes %}<div class="alerte succes">{{ succes }}</div>{% endif %}
         {% if erreur %}<div class="alerte erreur">{{ erreur }}</div>{% endif %}
 

@@ -1,5 +1,12 @@
 {% extends 'base.twig' %}
 
+{% block breadcrumb %}
+<nav class="fil-ariane" aria-label="Fil d'Ariane">
+    <a href="/">Accueil</a><span class="sep">/</span>
+    <span class="courant">Tableau de bord</span>
+</nav>
+{% endblock %}
+
 {% block body %}
     <h1>Tableau de bord - Manager</h1>
 

@@ -2,6 +2,14 @@
 
 {% block title %}Catalogue — Manager{% endblock %}
 
+{% block breadcrumb %}
+<nav class="fil-ariane" aria-label="Fil d'Ariane">
+    <a href="/">Accueil</a><span class="sep">/</span>
+    <a href="/manager/dashboard">Manager</a><span class="sep">/</span>
+    <span class="courant">Catalogue</span>
+</nav>
+{% endblock %}
+
 {% block body %}
     <h1>Gestion du catalogue</h1>
 

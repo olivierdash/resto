@@ -759,3 +759,27 @@ h2 {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* Fil d'Ariane */
+.fil-ariane {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  font-size: 0.9rem;
+  color: #6b6b6b;
+}
+.fil-ariane a {
+  color: #b04a1a;
+  text-decoration: none;
+}
+.fil-ariane a:hover {
+  text-decoration: underline;
+}
+.fil-ariane .sep {
+  color: #999;
+}
+.fil-ariane .courant {
+  color: #2b2b2b;
+  font-weight: 500;
+}
