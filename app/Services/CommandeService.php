@@ -2,6 +2,7 @@
 namespace App\Services;
 
 use App\Models\CommandeModel;
+use App\Models\PlatModel;
 use App\Models\TableModel;
 
 class CommandeService
@@ -39,8 +40,18 @@ class CommandeService
             throw new \InvalidArgumentException('Table invalide.');
         }
         foreach ($lignes as $idPlat => $qte) {
-            if ((int) $qte <= 0) {
+            $idPlat = (int) $idPlat;
+            $qte    = (int) $qte;
+            if ($qte <= 0) {
                 throw new \InvalidArgumentException("Quantité invalide pour le plat #{$idPlat}.");
+            }
+
+            $plat = PlatModel::find($idPlat);
+            if ($plat === null) {
+                throw new \InvalidArgumentException("Plat #{$idPlat} introuvable.");
+            }
+            if ((int) $plat['desactiver'] === 1) {
+                throw new \InvalidArgumentException("Le plat « {$plat['libelle']} » est indisponible.");
             }
         }
     }
