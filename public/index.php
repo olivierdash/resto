@@ -34,7 +34,8 @@ Flight::register('session', Session::class);
 
 $mwManager = new RoleMiddleware(UtilisateurModel::ROLE_MANAGER);
 $mwStaff   = new RoleMiddleware(
-    UtilisateurModel::ROLE_EMPLOYE
+    UtilisateurModel::ROLE_EMPLOYE,
+    UtilisateurModel::ROLE_MANAGER
 );
 $mwStaffs = new RoleMiddleware(
     UtilisateurModel::ROLE_EMPLOYE, UtilisateurModel::ROLE_MANAGER
@@ -92,6 +93,7 @@ Flight::group('', function () {
 // ─── Routes Employé (staff) ───────────────────────────
 Flight::group('', function () {
     Flight::route('GET /', [PlatsController::class, 'index']);
+    Flight::route('GET /plats/@id:[0-9]+', [PlatsController::class, 'show']);
 
     Flight::group('/commande', function () {
         Flight::route('GET /',       [CommandeController::class, 'index']);
